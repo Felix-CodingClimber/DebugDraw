@@ -1,4 +1,4 @@
-﻿namespace DebugDraw.Core;
+﻿namespace DebugDraw.Core.Primitives;
 
 public enum Topology
 {

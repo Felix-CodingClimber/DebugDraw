@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace DebugDraw.Core;
+namespace DebugDraw.Core.Graphics;
 
 /// <summary>
 /// Instance data for debug rendering.

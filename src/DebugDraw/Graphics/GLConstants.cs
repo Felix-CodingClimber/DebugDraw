@@ -1,4 +1,4 @@
-﻿namespace DebugDraw.Graphics;
+﻿namespace DebugDraw.Core.Graphics;
 
 internal static class GLConst
 {

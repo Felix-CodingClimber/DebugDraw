@@ -3,7 +3,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 
-namespace DebugDraw.Core;
+namespace DebugDraw.Core.Primitives;
 
 internal static class MeshBuilder
 {

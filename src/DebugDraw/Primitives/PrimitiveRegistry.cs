@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace DebugDraw.Core;
+namespace DebugDraw.Core.Primitives;
 
 internal sealed class PrimitiveRegistry
 {

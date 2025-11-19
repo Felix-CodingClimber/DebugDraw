@@ -1,6 +1,6 @@
 ﻿using DebugDraw.Core;
 
-namespace DebugDraw.Graphics;
+namespace DebugDraw.Core.Graphics;
 
 internal sealed class GLBuffer<TContext, T> : IDisposable
 	where TContext : struct, IDebugDrawContext
@@ -60,7 +60,7 @@ internal sealed class GLBuffer<TContext, T> : IDisposable
 		}
 		else
 		{
-			glContext.NamedBufferData(Id, data, Usage);
+			glContext.NamedBufferData(Id, (nuint)(data.Length * Stride), data, Usage);
 			hasData = true;
 			capacity = newCapacity;
 		}

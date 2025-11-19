@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace DebugDraw.Graphics;
+namespace DebugDraw.Core.Graphics;
 
 /// <summary>
 /// Data structure holding draw elements commands. Used by glMultiDrawElementsIndirect.

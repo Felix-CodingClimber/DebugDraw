@@ -1,4 +1,4 @@
-﻿namespace DebugDraw.Core;
+﻿namespace DebugDraw.Core.Primitives;
 
 internal enum PrimitiveTypeId
 {

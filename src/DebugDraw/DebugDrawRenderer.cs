@@ -1,17 +1,15 @@
-﻿using System.Collections.Frozen;
-using System.Numerics;
+﻿using System.Numerics;
 using System.Runtime.InteropServices;
-using DebugDraw.Core;
-using DebugDraw.Graphics;
+using DebugDraw.Core.Graphics;
+using DebugDraw.Core.Primitives;
 
-namespace DebugDraw;
+namespace DebugDraw.Core;
 
-internal sealed class DebugDrawRenderer<TContext> : IDisposable
+public sealed class DebugDrawRenderer<TContext> : DebugDrawRendererBase, IDisposable
 	where TContext : struct, IDebugDrawContext
 {
-	// todo use options in constructor
-	private const int PerMeshBufferCapacity = 10_000;
-	private const int MaxTotalInstances = 100_000;
+	private readonly int perMeshBufferCapacity;
+	private readonly int maxTotalInstances;
 
 	private readonly TContext glContext;
 
@@ -37,86 +35,15 @@ internal sealed class DebugDrawRenderer<TContext> : IDisposable
 	private const uint VertexPositionBindingPoint = 0;
 	private const uint InstanceDataBindingPoint = 1;
 
-	// Staging dictionaries for mesh and instance data setup
-	private static readonly Dictionary<int, MeshInfo> meshMapSetup = [];
-	private static readonly Dictionary<int, List<InstanceData>> staticInstancesSetup = [];
-
-	// CPU-side staging for mesh creation
-	private static readonly List<Vector3> packedVertices = [];
-	private static readonly List<uint> packedIndices = [];
-
-	// Cached lists and lookup
-	private static int[] meshIds = null!;
-	private static MeshInfo[] meshInfos = null!;
-	private static List<InstanceData>[] instanceLists = null!;
-	private static FrozenDictionary<int, List<InstanceData>> instanceListsLookup = FrozenDictionary<int, List<InstanceData>>.Empty;
-
-	private static bool isInitialized = false;
 	private Matrix4x4 viewProj;
 
-	static DebugDrawRenderer()
+	public DebugDrawRenderer(TContext glContext, int perMeshBufferCapacity = 10_000, int maxTotalInstances = 100_000)
 	{
-		foreach (int id in Enum.GetValues<PrimitiveTypeId>().Cast<int>())
-			staticInstancesSetup[id] = new List<InstanceData>(PerMeshBufferCapacity);
+		this.glContext = glContext;
+		this.perMeshBufferCapacity = perMeshBufferCapacity;
+		this.maxTotalInstances = maxTotalInstances;
 
-		PrimitiveRegistry primitives = MeshBuilder.BuildPrimitives();
-		meshMapSetup = primitives.MeshMap;
-		packedVertices = primitives.PackedVertices;
-		packedIndices = primitives.PackedIndices;
-	}
-
-	public static void RegisterMesh(int id, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
-	{
-		DebugDrawException.ThrowIf.IsTrue(isInitialized, "Cannot register new debug draw meshes after initialization.");
-		DebugDrawException.ThrowIf.IsTrue(meshMapSetup.ContainsKey(id), $"Debug draw mesh with id {id} is already registered.");
-
-		staticInstancesSetup[id] = new List<InstanceData>(PerMeshBufferCapacity);
-
-		int vertexBase = packedVertices.Count;
-		packedVertices.AddRange(vertices);
-
-		int indexBase = packedIndices.Count;
-		packedIndices.AddRange(indices);
-
-		meshMapSetup[id] = new MeshInfo(topology, vertexBase, vertices.Length, indexBase, indices.Length);
-	}
-
-	public static void AddInstance(int meshId, in Matrix4x4 model, uint color)
-	{
-		if (!instanceListsLookup.TryGetValue(meshId, out List<InstanceData>? instanceDataBuffer))
-			throw new DebugDrawException("Invalid mesh/topology key in debug draw instance.");
-
-		instanceDataBuffer.Add(new InstanceData(model, color));
-	}
-
-	public void Init()
-	{
-		CreateShader();
-		InitBuffers();
-
-		// Finish setup, init cached lists and lookup
-		instanceListsLookup = staticInstancesSetup.ToFrozenDictionary();
-
-		int meshCount = meshMapSetup.Count;
-		// We start filling the draw command buffer from the middle
-		drawCommandsStartIndex = meshCount / 2;
-		meshIds = new int[meshCount];
-		meshInfos = new MeshInfo[meshCount];
-		instanceLists = new List<InstanceData>[meshCount];
-		// We need to use twice the number of meshes becaus we fill the buffer from the middle
-		// and do not know how many triangle vs line draws there will be
-		drawCommands = new DrawElementsIndirectCommand[meshCount * 2];
-
-		int index = 0;
-		foreach ((int meshId, MeshInfo meshInfo) in meshMapSetup)
-		{
-			meshIds[index] = meshId;
-			meshInfos[index] = meshInfo;
-			instanceLists[index] = instanceListsLookup[meshId];
-			index++;
-		}
-
-		isInitialized = true;
+		Init();
 	}
 
 	public void Dispose()
@@ -192,6 +119,23 @@ internal sealed class DebugDrawRenderer<TContext> : IDisposable
 		shader.Unbind();
 	}
 
+	private void Init()
+	{
+		InitPrimitives(perMeshBufferCapacity);
+		CreateShader();
+		InitBuffers();
+		InitCachedListsAndLookup();
+
+		int meshCount = meshIds.Length;
+		// We start filling the draw command buffer from the middle
+		drawCommandsStartIndex = meshCount / 2;
+		// We need to use twice the number of meshes becaus we fill the buffer from the middle
+		// and do not know how many triangle vs line draws there will be
+		drawCommands = new DrawElementsIndirectCommand[meshCount * 2];
+
+		isInitialized = true;
+	}
+
 	private unsafe void BuildDrawCommandsAndInstanceData()
 	{
 		totalInstanceCount = 0;
@@ -212,7 +156,7 @@ internal sealed class DebugDrawRenderer<TContext> : IDisposable
 				continue;
 
 			// Ensure we don't exceed capacity
-			if (totalInstanceCount + instanceCount > MaxTotalInstances)
+			if (totalInstanceCount + instanceCount > maxTotalInstances)
 			{
 				DebugDrawException.ThrowIf.IsTrue(true, "Exceeded max total instances in DebugDrawRenderer");
 				break;
@@ -316,7 +260,7 @@ internal sealed class DebugDrawRenderer<TContext> : IDisposable
 		vertexPositionSSBO = new SSBO<TContext, Vector3>(glContext, CollectionsMarshal.AsSpan(packedVertices), GLConst.BufferTargetARB_ShaderStorageBuffer, GLConst.BufferStorageMask_None);
 		indexBuffer = new GLBuffer<TContext, uint>(glContext, CollectionsMarshal.AsSpan(packedIndices), GLConst.BufferTargetARB_ElementArrayBuffer, GLConst.VertexBufferObjectUsage_StaticDraw);
 
-		instanceDataSSBO = new PersistentMappedSSBO<TContext, InstanceData>(glContext, MaxTotalInstances);
+		instanceDataSSBO = new PersistentMappedSSBO<TContext, InstanceData>(glContext, maxTotalInstances);
 		drawCommandBuffer = new GLBuffer<TContext, DrawElementsIndirectCommand>(glContext, GLConst.BufferTargetARB_DrawIndirectBuffer, GLConst.VertexBufferObjectUsage_DynamicDraw);
 
 		vao = new VertexArray<TContext>(glContext);

@@ -1,6 +1,6 @@
 ﻿using DebugDraw.Core;
 
-namespace DebugDraw.Graphics;
+namespace DebugDraw.Core.Graphics;
 
 internal sealed class SSBO<TContext, T> : IDisposable
 	where TContext : struct, IDebugDrawContext

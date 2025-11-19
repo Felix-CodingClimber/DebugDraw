@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using DebugDraw.Core;
 
-namespace DebugDraw.Graphics;
+namespace DebugDraw.Core.Graphics;
 
 internal sealed class Shader<TContext> : IDisposable
     where TContext : struct, IDebugDrawContext
