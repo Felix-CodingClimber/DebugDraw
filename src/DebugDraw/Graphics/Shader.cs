@@ -1,13 +1,12 @@
 ﻿using System.Numerics;
 using DebugDraw.Core;
-using Silk.NET.OpenGL;
 
 namespace DebugDraw.Graphics;
 
 internal sealed class Shader<TContext> : IDisposable
     where TContext : struct, IDebugDrawContext
 {
-    public required string Name { get; init; }
+    public string Name { get; private init; }
 
     private uint rendererID;
     private readonly Dictionary<string, int> uniformLocations = [];
@@ -19,7 +18,7 @@ internal sealed class Shader<TContext> : IDisposable
         this.glContext = glContext;
         Name = name;
 
-        Compile(new Dictionary<ShaderType, string>() { { ShaderType.VertexShader, vertexSrc }, { ShaderType.FragmentShader, fragmentSrc } });
+        Compile(new Dictionary<uint, string>() { { GLConst.ShaderType_VertexShader, vertexSrc }, { GLConst.ShaderType_FragmentShader, fragmentSrc } });
 
         if (!QueryUniforms())
         {
@@ -33,12 +32,12 @@ internal sealed class Shader<TContext> : IDisposable
         glContext.DeleteProgram(rendererID);
     }
 
-    private void Compile(Dictionary<ShaderType, string> shaders)
+    private void Compile(Dictionary<uint, string> shaders)
     {
         uint[] shaderIDs = new uint[shaders.Count];
         int shaderIndex = 0;
 
-        foreach (KeyValuePair<ShaderType, string> shader in shaders)
+        foreach (KeyValuePair<uint, string> shader in shaders)
         {
             uint shaderID = glContext.CreateShader(shader.Key);
             glContext.ShaderSource(shaderID, shader.Value);
@@ -79,11 +78,11 @@ internal sealed class Shader<TContext> : IDisposable
             glContext.DetachShader(rendererID, shaderID);
     }
 
-    private static unsafe bool IsShaderCompiled(uint shader, string shaderName, out string? infoLog)
+    private unsafe bool IsShaderCompiled(uint shader, string shaderName, out string? infoLog)
     {
-        glContext.GetShader(shader, ShaderParameterName.CompileStatus, out int isCompiled);
+        glContext.GetShader(shader, GLConst.ShaderParameterName_CompileStatus, out int isCompiled);
 
-        if (isCompiled is GLConstants.GLFalse)
+        if (isCompiled is GLConst.GLFalse)
         {
             infoLog = glContext.GetShaderInfoLog(shader);
             return false;
@@ -93,11 +92,11 @@ internal sealed class Shader<TContext> : IDisposable
         return true;
     }
 
-    private static bool IsProgramLinked(uint program, out string? infoLog)
+    private bool IsProgramLinked(uint program, out string? infoLog)
     {
-        glContext.GetProgram(program, ProgramPropertyARB.LinkStatus, out int isLinked);
+        glContext.GetProgram(program, GLConst.ProgramPropertyARB_LinkStatus, out int isLinked);
 
-        if (isLinked is GLConstants.GLFalse)
+        if (isLinked is GLConst.GLFalse)
         {
             infoLog = glContext.GetProgramInfoLog(program);
             return false;
@@ -122,21 +121,21 @@ internal sealed class Shader<TContext> : IDisposable
         if (!uniformLocations.TryGetValue(uniformName, out int location))
             throw new DebugDrawException($"Uniform '{uniformName}' not found in shader '{Name}'");
 
-        glContext.UniformMatrix4(location, 1, transpose, (float*)&value);
+        glContext.UniformMatrix4fv(location, 1, transpose, (float*)&value);
     }
 
     private bool QueryUniforms()
     {
         // Get the number of uniforms
-        glContext.GetProgramInterface(rendererID, ProgramInterface.Uniform, ProgramInterfacePName.ActiveResources, out int numUniforms);
+        glContext.GetProgramInterface(rendererID, GLConst.ProgramInterface_Uniform, GLConst.ProgramInterfacePName_ActiveResources, out int numUniforms);
         // Get the length of the longest uniform name
-        glContext.GetProgramInterface(rendererID, ProgramInterface.Uniform, ProgramInterfacePName.MaxNameLength, out int maxNameLength);
+        glContext.GetProgramInterface(rendererID, GLConst.ProgramInterface_Uniform, GLConst.ProgramInterfacePName_MaxNameLength, out int maxNameLength);
 
         // Info about each uniform we want to retrieve
-        ReadOnlySpan<ProgramResourceProperty> properties = [
-            ProgramResourceProperty.BlockIndex,
-            ProgramResourceProperty.NameLength​,
-            ProgramResourceProperty.Location
+        ReadOnlySpan<uint> properties = [
+            GLConst.ProgramResourceProperty_BlockIndex,
+            GLConst.ProgramResourceProperty_NameLength​,
+			GLConst.ProgramResourceProperty_Location
         ];
 
         // Initialize uniform location map
@@ -147,14 +146,14 @@ internal sealed class Shader<TContext> : IDisposable
         // Retrieve information for each uniform
         for (uint uniform = 0; uniform < numUniforms; uniform++)
         {
-            glContext.GetProgramResource(rendererID, ProgramInterface.Uniform, uniform, properties, out uint length, valuesBuffer);
+            glContext.GetProgramResource(rendererID, GLConst.ProgramInterface_Uniform, uniform, properties, out uint length, valuesBuffer);
 
             // Skip any uniforms that are in a block
             if (valuesBuffer[0] != -1)
                 continue;
 
             // Get uniform name
-            glContext.GetProgramResourceName(rendererID, ProgramInterface.Uniform, uniform, (uint)maxNameLength, out uint uniformNameLength, out string uniformName);
+            glContext.GetProgramResourceName(rendererID, GLConst.ProgramInterface_Uniform, uniform, (uint)maxNameLength, out uint uniformNameLength, out string uniformName);
             uniformLocations.Add(uniformName[..(int)uniformNameLength], valuesBuffer[2]);
         }
 
