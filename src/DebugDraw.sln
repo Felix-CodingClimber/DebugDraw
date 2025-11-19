@@ -3,9 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36705.20
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DebugDraw", "DebugDraw\DebugDraw.csproj", "{07A5B02D-2848-4B04-ADE4-EC9E20EA4D47}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DebugDraw.Core", "DebugDraw\DebugDraw.Core.csproj", "{07A5B02D-2848-4B04-ADE4-EC9E20EA4D47}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DebugDraw.Silk.Net", "DebugDraw.Silk.Net\DebugDraw.Silk.Net.csproj", "{2443CB4B-BB56-49E5-9DE9-902A8DB2F918}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DebugDraw.Examples.Silk.Net", "Examples\DebugDraw.Examples.SilkNet\DebugDraw.Examples.Silk.Net.csproj", "{34149683-0CF9-43B0-991A-99DF3D14D276}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{2443CB4B-BB56-49E5-9DE9-902A8DB2F918}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2443CB4B-BB56-49E5-9DE9-902A8DB2F918}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2443CB4B-BB56-49E5-9DE9-902A8DB2F918}.Release|Any CPU.Build.0 = Release|Any CPU
+		{34149683-0CF9-43B0-991A-99DF3D14D276}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{34149683-0CF9-43B0-991A-99DF3D14D276}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{34149683-0CF9-43B0-991A-99DF3D14D276}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{34149683-0CF9-43B0-991A-99DF3D14D276}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
