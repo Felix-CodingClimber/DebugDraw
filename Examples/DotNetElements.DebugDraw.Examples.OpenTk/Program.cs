@@ -36,7 +36,8 @@ void OnLoad()
 
 void OnRegisterCustomDebugMesh()
 {
-    DebugDraw.RegisterGridMesh(GridSmallId, 10, 10, 0.1f);
+    // Register custom meshes at load time
+    DebugDraw.RegisterGridMesh(GridSmallId, 1.3f, 1.3f, 0.1f);
     DebugDraw.RegisterGridMesh(GridLargeId, 100, 100, 1f);
 }
 
@@ -51,10 +52,38 @@ void OnRender(FrameEventArgs args)
 
     // Render debug geometry here
 
+    // Grids
     DebugDraw.Grid(GridLargeId, new(0, -0.05f, 0), GridPlane.XZ, DebugColorGridLines);
+    DebugDraw.Grid(GridSmallId, new(1.5f, 0, 3.5f), GridPlane.XZ, DebugColorGridLines);
+    DebugDraw.Grid(GridSmallId, new(5.0f, 0.5f, 3.5f), GridPlane.YZ, DebugColorGridLines);
+
+    // Arrows
     Origin(Vector3.Zero, 1.0f);
-    DebugDraw.Box(new(3.5f, 0.5f, 0.5f), Quaternion.Identity, 1.0f, 1.0f, 1.0f, DebugColor.Green);
+    DebugDraw.Arrow(new(5.0f, 0.5f, 3.5f), Vector3.UnitX, 0.4f, DebugColorXAxis, 0.2f, wireframe: false);
+
+    // Boxes
+    DebugDraw.Box(new(4.5f, 0.5f, 0.5f), Quaternion.Identity, 1.0f, 1.0f, 1.0f, DebugColor.Green);
     DebugDraw.AxisAlignedBox(new(-1.0f, 0, -1.0f), new(-4.0f, 1.0f, -2.0f), DebugColor.Yellow);
+
+    // Lines
+    DebugDraw.Line(new(4.0f, 1.0f, 0.0f), new(4.0f, 1.3f, 0.0f), DebugColor.Blue);
+    DebugDraw.Line(new(5.0f, 1.0f, 0.0f), new(5.0f, 1.3f, 0.0f), DebugColor.Blue);
+    DebugDraw.Line(new(4.0f, 1.0f, 1.0f), new(4.0f, 1.3f, 1.0f), DebugColor.Blue);
+    DebugDraw.Line(new(5.0f, 1.0f, 1.0f), new(5.0f, 1.3f, 1.0f), DebugColor.Blue);
+
+    // Spheres
+    DebugDraw.Sphere(new(-1.0f, 1.0f, 3.0f), 0.25f, DebugColor.Cyan, wireframe: false);
+    DebugDraw.Sphere(new(-1.0f, 1.0f, 3.0f), 0.27f, DebugColor.BlackWithAlpha(80), wireframe: true);
+    DebugDraw.Sphere(new(-4.0f, 1.0f, 2.0f), 1.0f, DebugColor.Magenta, wireframe: true);
+
+    // Capsules
+    DebugDraw.Capsule(new(3.0f, 0.5f, 4.0f), Vector3.UnitY, 0.5f, 1.5f, DebugColor.Orange);
+
+    // Cylinders
+    DebugDraw.Cylinder(new(1.5f, 0, -4.5f), Vector3.UnitY, 0.6f, 2.0f, DebugColor.Purple);
+
+    // Cones
+    DebugDraw.Cone(new(-2.0f, 0.0f, 5.0f), Vector3.UnitY, 1.0f, 0.5f, DebugColor.Brown);
 
     debugDrawRenderer.EndRender();
 }
