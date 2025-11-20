@@ -12,7 +12,7 @@ uint DebugColorZAxis = DebugColor.FromRGBA(47, 132, 227, 255);
 int GridSmallId = 1;
 int GridLargeId = 2;
 
-// Setup DebugDraw
+// Setup DebugDraw and Silk.NET window
 DebugDrawRenderer<SilkNetContext> debugDrawRenderer = null!;
 
 Console.WriteLine("Hello from Silk.NET example");

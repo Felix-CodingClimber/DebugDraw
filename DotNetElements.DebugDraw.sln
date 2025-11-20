@@ -9,6 +9,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNetElements.DebugDraw.Si
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNetElements.DebugDraw.Examples.Silk.Net", "Examples\DotNetElements.DebugDraw.Examples.SilkNet\DotNetElements.DebugDraw.Examples.Silk.Net.csproj", "{F8FB6DD1-4B00-324F-60ED-B84154E3DFF5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNetElements.DebugDraw.Examples.OpenTk", "Examples\DotNetElements.DebugDraw.Examples.OpenTk\DotNetElements.DebugDraw.Examples.OpenTk.csproj", "{958D97B3-7DBA-49D9-9681-4278EDE00109}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DotNetElements.DebugDraw.OpenTk", "src\DotNetElements.DebugDraw.OpenTk\DotNetElements.DebugDraw.OpenTk.csproj", "{3A8D5722-4415-4742-B635-888E0C7CDCA8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +31,14 @@ Global
 		{F8FB6DD1-4B00-324F-60ED-B84154E3DFF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F8FB6DD1-4B00-324F-60ED-B84154E3DFF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F8FB6DD1-4B00-324F-60ED-B84154E3DFF5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{958D97B3-7DBA-49D9-9681-4278EDE00109}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{958D97B3-7DBA-49D9-9681-4278EDE00109}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{958D97B3-7DBA-49D9-9681-4278EDE00109}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{958D97B3-7DBA-49D9-9681-4278EDE00109}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3A8D5722-4415-4742-B635-888E0C7CDCA8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3A8D5722-4415-4742-B635-888E0C7CDCA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3A8D5722-4415-4742-B635-888E0C7CDCA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3A8D5722-4415-4742-B635-888E0C7CDCA8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

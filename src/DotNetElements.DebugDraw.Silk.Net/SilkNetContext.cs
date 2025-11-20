@@ -38,13 +38,13 @@ public readonly struct SilkNetContext : IDebugDrawContext
 
 	public unsafe nint MapNamedBufferRange(uint buffer, nint offset, nuint length, uint access) => (nint)gl.MapNamedBufferRange(buffer, offset, length, access);
 	public void UnmapNamedBuffer(uint buffer) => gl.UnmapNamedBuffer(buffer);
-	public void DeleteBuffers(uint n, in uint buffer) => gl.DeleteBuffers(n, in buffer);
+	public void DeleteBuffers(uint n, uint[] buffers) => gl.DeleteBuffers(n, buffers);
 	public void BindBufferBase(uint target, uint index, uint buffer) => gl.BindBufferBase((BufferTargetARB)target, index, buffer);
 	public void BindBuffer(uint target, uint buffer) => gl.BindBuffer((BufferTargetARB)target, buffer);
 
 	// Vertex array operations
 	public void CreateVertexArrays(uint n, out uint array) => gl.CreateVertexArrays(n, out array);
-	public void DeleteVertexArrays(uint n, in uint array) => gl.DeleteVertexArrays(n, in array);
+	public void DeleteVertexArrays(uint n, uint[] arrays) => gl.DeleteVertexArrays(n, arrays);
 	public void VertexArrayElementBuffer(uint vaobj, uint buffer) => gl.VertexArrayElementBuffer(vaobj, buffer);
 	public void BindVertexArray(uint vao) => gl.BindVertexArray(vao);
 

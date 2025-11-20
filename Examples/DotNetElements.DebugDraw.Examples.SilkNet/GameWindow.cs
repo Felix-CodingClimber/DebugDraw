@@ -43,9 +43,7 @@ internal sealed class GameWindow : IDisposable
     {
         Size = new Vector2D<int>(1280, 720),
         Title = "DebugDraw Silk.NET example",
-        API = new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Debug, new APIVersion(4, 6)),
-        PreferredDepthBufferBits = 24,
-        VSync = true
+        API = new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Default, new APIVersion(4, 6)),
     };
 
     private static readonly Vector4D<float> DebugColorBackground = new(63f, 63f, 63f, 255f);
@@ -161,6 +159,7 @@ internal sealed class GameWindow : IDisposable
         drawList.AddLine(new Vector2(centerX - size, centerY), new Vector2(centerX + size, centerY), DebugColor.Black);
         drawList.AddLine(new Vector2(centerX, centerY - size), new Vector2(centerX, centerY + size), DebugColor.Black);
 
+        // Draw FPS in the top-left corner
         drawList.AddText(new Vector2(10, 10), DebugColor.White, $"FPS: {currentFps:F1}");
 
         imGuiController.Render();

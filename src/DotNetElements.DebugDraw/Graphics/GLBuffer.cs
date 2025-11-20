@@ -47,7 +47,7 @@ internal sealed class GLBuffer<TContext, T> : IDisposable
 
 	public void Dispose()
 	{
-		glContext.DeleteBuffers(1, in Id);
+		glContext.DeleteBuffers(1, [Id]);
 	}
 
 	public void Update(ReadOnlySpan<T> data)

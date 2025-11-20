@@ -16,13 +16,13 @@ public interface IDebugDrawContext
 		 where T : unmanaged;
 	nint MapNamedBufferRange(uint buffer, nint offset, nuint length, uint access);
 	void UnmapNamedBuffer(uint buffer);
-	void DeleteBuffers(uint n, in uint buffer);
+	void DeleteBuffers(uint n, uint[] buffers);
 	void BindBufferBase(uint target, uint index, uint buffer);
 	void BindBuffer(uint target, uint buffer);
 
 	// Vertex array operations
 	void CreateVertexArrays(uint n, out uint array);
-	void DeleteVertexArrays(uint n, in uint array);
+	void DeleteVertexArrays(uint n, uint[] arrays);
 	void VertexArrayElementBuffer(uint vaobj, uint buffer);
 	void BindVertexArray(uint vao);
 

@@ -41,7 +41,7 @@ internal sealed class PersistentMappedSSBO<TContext, T> : IDisposable
 		glContext.UnmapNamedBuffer(Id);
 		mappedPtr = 0;
 
-		glContext.DeleteBuffers(1, in Id);
+		glContext.DeleteBuffers(1, [Id]);
 	}
 
 	/// <summary>
