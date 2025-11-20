@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Runtime.InteropServices;
 using DotNetElements.DebugDraw.Core.Primitives;
 using ImGuiNET;
 using Silk.NET.Input;
@@ -44,6 +45,7 @@ internal sealed class GameWindow : IDisposable
         Size = new Vector2D<int>(1280, 720),
         Title = "DebugDraw Silk.NET example",
         API = new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Default, new APIVersion(4, 6)),
+        VSync = true
     };
 
     private static readonly Vector4D<float> DebugColorBackground = new(63f, 63f, 63f, 255f);
@@ -97,6 +99,12 @@ internal sealed class GameWindow : IDisposable
 
         ArgumentNullException.ThrowIfNull(inputContext);
 
+        GLApi.DebugMessageCallback(DebugProcCallback, in nint.Zero);
+        GLApi.Enable(EnableCap.DebugOutput);
+        GLApi.Enable(EnableCap.DebugOutputSynchronous);
+
+        GLApi.ClearColor(DebugColorBackground);
+
         // Get keyboard and mouse
         keyboard = inputContext.Keyboards[0];
         mouse = inputContext.Mice[0];
@@ -140,7 +148,6 @@ internal sealed class GameWindow : IDisposable
 
     private void OnRender(double deltaTime)
     {
-        GLApi.ClearColor(DebugColorBackground);
         GLApi.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
         GLApi.Enable(GLEnum.DepthTest);
@@ -151,7 +158,7 @@ internal sealed class GameWindow : IDisposable
 
         ImDrawListPtr drawList = ImGui.GetBackgroundDrawList();
 
-        // Draw crosshair in the center of the screen
+        // Render crosshair in the center of the screen
         const float size = 6f;
         float centerX = viewportWidth / 2f;
         float centerY = viewportHeight / 2f;
@@ -159,8 +166,11 @@ internal sealed class GameWindow : IDisposable
         drawList.AddLine(new Vector2(centerX - size, centerY), new Vector2(centerX + size, centerY), DebugColor.Black);
         drawList.AddLine(new Vector2(centerX, centerY - size), new Vector2(centerX, centerY + size), DebugColor.Black);
 
-        // Draw FPS in the top-left corner
+        // Render FPS in the top-left corner
         drawList.AddText(new Vector2(10, 10), DebugColor.White, $"FPS: {currentFps:F1}");
+
+        // Render short instructions
+        drawList.AddText(new Vector2(10, viewportHeight - 20), DebugColor.White, "WASD: Move  QE: Up/Down  Mouse: Look Around  Esc: Quit");
 
         imGuiController.Render();
     }
@@ -235,5 +245,37 @@ internal sealed class GameWindow : IDisposable
             angle += 360f;
 
         return angle;
+    }
+
+    // OpenGL debug handling
+    public readonly static DebugProc DebugProcCallback = Window_DebugProc;
+    private static void Window_DebugProc(GLEnum source, GLEnum type, int id, GLEnum severity, int length, nint messagePtr, nint userParam)
+    {
+        string message = Marshal.PtrToStringAnsi(messagePtr, length);
+
+        if (source is GLEnum.DebugSourceApplication)
+            return;
+
+        switch (severity)
+        {
+            case GLEnum.DontCare:
+                Console.WriteLine($"[DontCare] [{source}] {message}");
+                break;
+            case GLEnum.DebugSeverityNotification:
+                Console.WriteLine($"[Notification] [{source}] {message}");
+                break;
+            case GLEnum.DebugSeverityHigh:
+                Console.Error.WriteLine($"[Error] [{source}] {message}");
+                break;
+            case GLEnum.DebugSeverityMedium:
+                Console.WriteLine($"[Warning] [{source}] {message}");
+                break;
+            case GLEnum.DebugSeverityLow:
+                Console.WriteLine($"[Info] [{source}] {message}");
+                break;
+            default:
+                Console.WriteLine($"[Default] [{source}] {message}");
+                break;
+        }
     }
 }

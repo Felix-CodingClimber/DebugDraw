@@ -30,10 +30,20 @@ internal sealed class Window : GameWindow
     private float currentFps = 0.0f;
     private const double fpsUpdateInterval = 0.5; // Update FPS display every 0.5 seconds
 
+    private static readonly NativeWindowSettings nativeWindowSettings = new()
+    {
+        ClientSize = new OpenTK.Mathematics.Vector2i(1280, 720),
+        Title = "DebugDraw OpenTK example",
+        Flags = ContextFlags.Debug,
+        API = ContextAPI.OpenGL,
+        APIVersion = new Version(4, 6),
+        Profile = ContextProfile.Core,
+        Vsync = VSyncMode.On
+    };
+
     private static readonly OpenTK.Mathematics.Color4 DebugColorBackground = new(63, 63, 63, 255);
 
-    public Window(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings)
-        : base(gameWindowSettings, nativeWindowSettings)
+    public Window() : base(GameWindowSettings.Default, nativeWindowSettings)
     {
     }
 
@@ -130,6 +140,9 @@ internal sealed class Window : GameWindow
         // Draw FPS in the top-left corner
         drawList.AddText(new Vector2(10, 10), DebugColor.White, $"FPS: {currentFps:F1}");
 
+        // Render short instructions
+        drawList.AddText(new Vector2(10, viewportHeight - 20), DebugColor.White, "WASD: Move  QE: Up/Down  Mouse: Look Around  Esc: Quit");
+
         ImGui.Render();
         ImGuiBackend.RenderDrawData(ImGui.GetDrawData());
 
@@ -188,52 +201,35 @@ internal sealed class Window : GameWindow
         return angle;
     }
 
+    // OpenGL debug handling
     public readonly static DebugProc DebugProcCallback = Window_DebugProc;
     private static void Window_DebugProc(DebugSource source, DebugType type, int id, DebugSeverity severity, int length, IntPtr messagePtr, IntPtr userParam)
     {
         string message = Marshal.PtrToStringAnsi(messagePtr, length);
 
-        bool showMessage = true;
+        if (source is DebugSource.DebugSourceApplication)
+            return;
 
-        switch (source)
+        switch (severity)
         {
-            case DebugSource.DebugSourceApplication:
-                showMessage = false;
+            case DebugSeverity.DontCare:
+                Console.WriteLine($"[DontCare] [{source}] {message}");
                 break;
-            case DebugSource.DontCare:
-            case DebugSource.DebugSourceApi:
-            case DebugSource.DebugSourceWindowSystem:
-            case DebugSource.DebugSourceShaderCompiler:
-            case DebugSource.DebugSourceThirdParty:
-            case DebugSource.DebugSourceOther:
+            case DebugSeverity.DebugSeverityNotification:
+                Console.WriteLine($"[Notification] [{source}] {message}");
+                break;
+            case DebugSeverity.DebugSeverityHigh:
+                Console.Error.WriteLine($"[Error] [{source}] {message}");
+                break;
+            case DebugSeverity.DebugSeverityMedium:
+                Console.WriteLine($"[Warning] [{source}] {message}");
+                break;
+            case DebugSeverity.DebugSeverityLow:
+                Console.WriteLine($"[Info] [{source}] {message}");
+                break;
             default:
-                showMessage = true;
+                Console.WriteLine($"[Default] [{source}] {message}");
                 break;
-        }
-
-        if (showMessage)
-        {
-            switch (severity)
-            {
-                case DebugSeverity.DontCare:
-                    Console.WriteLine($"[DontCare] [{source}] {message}");
-                    break;
-                case DebugSeverity.DebugSeverityNotification:
-                    //Logger?.LogDebug($"[{source}] {message}");
-                    break;
-                case DebugSeverity.DebugSeverityHigh:
-                    Console.Error.WriteLine($"Error: [{source}] {message}");
-                    break;
-                case DebugSeverity.DebugSeverityMedium:
-                    Console.WriteLine($"Warning: [{source}] {message}");
-                    break;
-                case DebugSeverity.DebugSeverityLow:
-                    Console.WriteLine($"Info: [{source}] {message}");
-                    break;
-                default:
-                    Console.WriteLine($"[default] [{source}] {message}");
-                    break;
-            }
         }
     }
 }

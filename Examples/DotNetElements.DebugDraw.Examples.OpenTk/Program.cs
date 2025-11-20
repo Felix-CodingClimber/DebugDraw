@@ -4,7 +4,6 @@ using DotNetElements.DebugDraw.Core.Primitives;
 using DotNetElements.DebugDraw.Examples.OpenTk;
 using DotNetElements.DebugDraw.Silk.Net;
 using OpenTK.Windowing.Common;
-using OpenTK.Windowing.Desktop;
 
 uint DebugColorGridLines = DebugColor.FromRGBA(77, 77, 77, 255);
 uint DebugColorXAxis = DebugColor.FromRGBA(246, 54, 82, 255);
@@ -19,22 +18,14 @@ DebugDrawRenderer<OpenTkContext> debugDrawRenderer = null!;
 
 Console.WriteLine("Hello from OpenTK example");
 
-NativeWindowSettings nativeWindowSettings = new()
-{
-    ClientSize = new OpenTK.Mathematics.Vector2i(1280, 720),
-    Title = "DebugDraw OpenTK example",
-    Flags = ContextFlags.Debug,
-    API = ContextAPI.OpenGL,
-    APIVersion = new Version(4, 6),
-    Profile = ContextProfile.Core
-};
-
-Window gameWindow = new Window(GameWindowSettings.Default, nativeWindowSettings);
+Window gameWindow = new Window();
 gameWindow.Load += OnLoad;
 gameWindow.UpdateFrame += OnUpdate;
 gameWindow.RenderFrame += OnRender;
 gameWindow.Unload += OnClose;
+
 gameWindow.Run();
+
 gameWindow.Dispose();
 
 // Event handlers

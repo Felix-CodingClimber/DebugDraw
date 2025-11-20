@@ -19,6 +19,7 @@ Console.WriteLine("Hello from Silk.NET example");
 
 GameWindow gameWindow = new();
 gameWindow.Init(OnLoad, OnUpdate, OnRender, OnClose);
+
 gameWindow.Run();
 
 gameWindow.Dispose();
