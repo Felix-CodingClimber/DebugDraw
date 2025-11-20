@@ -12,8 +12,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\DotNetElements.DebugDraw.Silk.Net\DotNetElements.DebugDraw.Silk.Net.csproj" />
-		<ProjectReference Include="..\..\DotNetElements.DebugDraw\DotNetElements.DebugDraw.Core.csproj" />
+		<ProjectReference Include="..\..\src\DotNetElements.DebugDraw.Silk.Net\DotNetElements.DebugDraw.Silk.Net.csproj" />
+		<ProjectReference Include="..\..\src\DotNetElements.DebugDraw\DotNetElements.DebugDraw.Core.csproj" />
 	</ItemGroup>
 
 </Project>
