@@ -4,10 +4,10 @@ namespace DotNetElements.DebugDraw.Examples.OpenTk;
 
 internal sealed class FirstPersonCamera
 {
-	public Matrix4x4 Projection { get; private set; }
-	public Matrix4x4 View { get; private set; }
+    public Matrix4x4 Projection { get; private set; }
+    public Matrix4x4 View { get; private set; }
 
-	public Vector3 Up => Vector3.UnitY;
+    public Vector3 Up => Vector3.UnitY;
     public Vector3 Front { get; private set; }
 
     // Position relative to entity transform
@@ -56,8 +56,8 @@ internal sealed class FirstPersonCamera
         View = Matrix4x4.CreateLookAt(Position, Position + Front, Up);
     }
 
-	public override string ToString()
-	{
+    public override string ToString()
+    {
         return $"FPS Camera: Pos. {Position}, Dir. {Direction}";
-	}
+    }
 }

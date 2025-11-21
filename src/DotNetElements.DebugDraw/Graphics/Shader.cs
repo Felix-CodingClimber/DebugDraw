@@ -134,7 +134,7 @@ internal sealed class Shader<TContext> : IDisposable
         ReadOnlySpan<uint> properties = [
             GLConst.ProgramResourceProperty_BlockIndex,
             GLConst.ProgramResourceProperty_NameLength​,
-			GLConst.ProgramResourceProperty_Location
+            GLConst.ProgramResourceProperty_Location
         ];
 
         // Initialize uniform location map
