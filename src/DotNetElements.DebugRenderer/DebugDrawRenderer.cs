@@ -121,6 +121,8 @@ public sealed class DebugDrawRenderer<TContext> : DebugDrawRendererBase, IDispos
 
     private void Init(Action? onRegisterCustomMeshes)
     {
+        DebugDraw.SetRenderer(this);
+
         InitPrimitives(perMeshBufferCapacity);
 
         onRegisterCustomMeshes?.Invoke();

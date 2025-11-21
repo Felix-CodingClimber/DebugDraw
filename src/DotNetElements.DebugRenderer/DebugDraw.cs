@@ -8,6 +8,13 @@ public static class DebugDraw
 {
     private static readonly int CustomMeshStartId = Enum.GetValues<PrimitiveTypeId>().Cast<int>().Max() + 1;
 
+    private static DebugDrawRendererBase renderer = null!;
+
+    internal static void SetRenderer(DebugDrawRendererBase renderer)
+    {
+        DebugDraw.renderer = renderer;
+    }
+
     // Draw helpers
     public static void AxisAlignedBox(Vector3 center, float sizeX, float sizeY, float sizeZ, uint color, bool wireframe = true)
     {
@@ -34,7 +41,7 @@ public static class DebugDraw
 
         Matrix4x4 model = Matrix4x4.CreateScale(radius, length, radius) * Matrix4x4.CreateFromQuaternion(orientation) * Matrix4x4.CreateTranslation(center);
 
-        DebugDrawRendererBase.AddInstance(wireframe ? (int)PrimitiveTypeId.CylinderWire : (int)PrimitiveTypeId.Cylinder, model, color);
+        renderer.AddInstance(wireframe ? (int)PrimitiveTypeId.CylinderWire : (int)PrimitiveTypeId.Cylinder, model, color);
     }
 
     public static void Arrow(Vector3 start, Vector3 direction, float length, uint color, float scale = 1.0f, bool wireframe = true)
@@ -77,7 +84,7 @@ public static class DebugDraw
 
         Matrix4x4 model = Matrix4x4.CreateFromQuaternion(orientation) * Matrix4x4.CreateTranslation(center);
 
-        DebugDrawRendererBase.AddInstance(meshId + CustomMeshStartId, model, color);
+        renderer.AddInstance(meshId + CustomMeshStartId, model, color);
     }
 
     // Primitive drawing methods
@@ -85,21 +92,21 @@ public static class DebugDraw
     {
         Matrix4x4 model = Matrix4x4.CreateScale(width, height, depth) * Matrix4x4.CreateFromQuaternion(orientation) * Matrix4x4.CreateTranslation(center);
 
-        DebugDrawRendererBase.AddInstance(wireframe ? (int)PrimitiveTypeId.BoxWire : (int)PrimitiveTypeId.Box, model, color);
+        renderer.AddInstance(wireframe ? (int)PrimitiveTypeId.BoxWire : (int)PrimitiveTypeId.Box, model, color);
     }
 
     public static void Sphere(Vector3 center, float radius, uint color, bool wireframe = true)
     {
         Matrix4x4 model = Matrix4x4.CreateScale(radius) * Matrix4x4.CreateTranslation(center);
 
-        DebugDrawRendererBase.AddInstance(wireframe ? (int)PrimitiveTypeId.SphereWire : (int)PrimitiveTypeId.Sphere, model, color);
+        renderer.AddInstance(wireframe ? (int)PrimitiveTypeId.SphereWire : (int)PrimitiveTypeId.Sphere, model, color);
     }
 
     public static void Cylinder(Vector3 center, Quaternion orientation, float radius, float length, uint color, bool wireframe = true)
     {
         Matrix4x4 model = Matrix4x4.CreateScale(radius, length, radius) * Matrix4x4.CreateFromQuaternion(orientation) * Matrix4x4.CreateTranslation(center);
 
-        DebugDrawRendererBase.AddInstance(wireframe ? (int)PrimitiveTypeId.CylinderWire : (int)PrimitiveTypeId.Cylinder, model, color);
+        renderer.AddInstance(wireframe ? (int)PrimitiveTypeId.CylinderWire : (int)PrimitiveTypeId.Cylinder, model, color);
     }
 
     public static void Cone(Vector3 baseCenter, Vector3 direction, float height, float baseRadius, uint color, bool wireframe = true)
@@ -111,7 +118,7 @@ public static class DebugDraw
         // We store height and baseRadius in scale.x/scale.z and height in y by convention when building mesh
         model = Matrix4x4.CreateScale(baseRadius, height, baseRadius) * model;
 
-        DebugDrawRendererBase.AddInstance(wireframe ? (int)PrimitiveTypeId.ConeWire : (int)PrimitiveTypeId.Cone, model, color);
+        renderer.AddInstance(wireframe ? (int)PrimitiveTypeId.ConeWire : (int)PrimitiveTypeId.Cone, model, color);
     }
 
     public static void Capsule(Vector3 start, Vector3 direction, float radius, float length, uint color, bool wireframe = true)
@@ -141,7 +148,7 @@ public static class DebugDraw
                          * Matrix4x4.CreateFromQuaternion(orientation)
                          * Matrix4x4.CreateTranslation(centerPoint);
 
-        DebugDrawRendererBase.AddInstance(wireframe ? (int)PrimitiveTypeId.CapsuleWire : (int)PrimitiveTypeId.Capsule, model, color);
+        renderer.AddInstance(wireframe ? (int)PrimitiveTypeId.CapsuleWire : (int)PrimitiveTypeId.Capsule, model, color);
     }
 
     public static void Line(Vector3 start, Vector3 end, uint color)
@@ -159,19 +166,19 @@ public static class DebugDraw
         // Unit line goes from (0,0,0) to (0,1,0) -> scale Y by length
         Matrix4x4 model = Matrix4x4.CreateScale(1f, length, 1f) * Matrix4x4.CreateFromQuaternion(orientation) * Matrix4x4.CreateTranslation(center);
 
-        DebugDrawRendererBase.AddInstance((int)PrimitiveTypeId.Line, model, color);
+        renderer.AddInstance((int)PrimitiveTypeId.Line, model, color);
     }
 
     public static void Grid(int meshId, Vector3 center, Quaternion orientation, uint color)
     {
         Matrix4x4 model = Matrix4x4.CreateFromQuaternion(orientation) * Matrix4x4.CreateTranslation(center);
 
-        DebugDrawRendererBase.AddInstance(meshId + CustomMeshStartId, model, color);
+        renderer.AddInstance(meshId + CustomMeshStartId, model, color);
     }
 
     public static void CustomMesh(int meshId, Matrix4x4 model, uint color)
     {
-        DebugDrawRendererBase.AddInstance(meshId + CustomMeshStartId, model, color);
+        renderer.AddInstance(meshId + CustomMeshStartId, model, color);
     }
 
     // Mesh registration methods
@@ -179,12 +186,12 @@ public static class DebugDraw
     {
         (List<Vector3> vertices, List<uint> indices) = MeshBuilder.BuildGrid(width, height, spacing);
 
-        DebugDrawRendererBase.RegisterMesh(meshId + CustomMeshStartId, Topology.LineList, CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices));
+        renderer.RegisterMesh(meshId + CustomMeshStartId, Topology.LineList, CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices));
     }
 
     public static void RegisterCustomMesh(int meshId, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
     {
-        DebugDrawRendererBase.RegisterMesh(meshId + CustomMeshStartId, topology, vertices, indices);
+        renderer.RegisterMesh(meshId + CustomMeshStartId, topology, vertices, indices);
     }
 
     // Helper used by cone / cylinders

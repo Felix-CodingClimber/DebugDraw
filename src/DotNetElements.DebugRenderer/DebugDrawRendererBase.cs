@@ -9,22 +9,22 @@ namespace DotNetElements.DebugRenderer.Core;
 public class DebugDrawRendererBase
 {
     // Staging dictionaries for mesh and instance data setup
-    private static Dictionary<int, MeshInfo> meshMapSetup = [];
-    private static readonly Dictionary<int, List<InstanceData>> staticInstancesSetup = [];
+    private Dictionary<int, MeshInfo> meshMapSetup = [];
+    private readonly Dictionary<int, List<InstanceData>> staticInstancesSetup = [];
 
     // CPU-side staging for mesh creation
-    protected static List<Vector3> PackedVertices = [];
-    protected static List<uint> PackedIndices = [];
+    protected List<Vector3> PackedVertices = [];
+    protected List<uint> PackedIndices = [];
 
     // Cached lists and lookup
-    protected static int[] MeshIds = null!;
-    internal static MeshInfo[] meshInfos = null!;
-    internal static List<InstanceData>[] instanceLists = null!;
-    internal static FrozenDictionary<int, List<InstanceData>> instanceListsLookup = FrozenDictionary<int, List<InstanceData>>.Empty;
+    protected int[] MeshIds = null!;
+    internal MeshInfo[] meshInfos = null!;
+    internal List<InstanceData>[] instanceLists = null!;
+    internal FrozenDictionary<int, List<InstanceData>> instanceListsLookup = FrozenDictionary<int, List<InstanceData>>.Empty;
 
     protected static bool IsInitialized = false;
 
-    public static void RegisterMesh(int id, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
+    public void RegisterMesh(int id, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
     {
         DebugDrawException.ThrowIf.IsTrue(IsInitialized, "Cannot register new debug draw meshes after initialization.");
         DebugDrawException.ThrowIf.IsTrue(meshMapSetup.ContainsKey(id), $"Debug draw mesh with id {id} is already registered.");
@@ -41,7 +41,7 @@ public class DebugDrawRendererBase
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void AddInstance(int meshId, in Matrix4x4 model, uint color)
+    public void AddInstance(int meshId, in Matrix4x4 model, uint color)
     {
         if (!instanceListsLookup.TryGetValue(meshId, out List<InstanceData>? instanceDataBuffer))
             throw new DebugDrawException("Invalid mesh/topology key in debug draw instance.");
@@ -49,7 +49,7 @@ public class DebugDrawRendererBase
         instanceDataBuffer.Add(new InstanceData(model, color));
     }
 
-    protected static void InitPrimitives(int perMeshBufferCapacity)
+    protected void InitPrimitives(int perMeshBufferCapacity)
     {
         foreach (int id in Enum.GetValues<PrimitiveTypeId>().Cast<int>())
             staticInstancesSetup[id] = new List<InstanceData>(perMeshBufferCapacity);
@@ -60,7 +60,7 @@ public class DebugDrawRendererBase
         PackedIndices = primitives.PackedIndices;
     }
 
-    protected static void InitCachedListsAndLookup()
+    protected void InitCachedListsAndLookup()
     {
         instanceListsLookup = staticInstancesSetup.ToFrozenDictionary();
 
