@@ -1,0 +1,357 @@
+﻿using System.Numerics;
+using System.Runtime.InteropServices;
+using DotNetElements.DebugRenderer.Core.Graphics;
+using DotNetElements.DebugRenderer.Core.Primitives;
+
+namespace DotNetElements.DebugRenderer.Core;
+
+public sealed class DebugDrawRenderer<TContext> : DebugDrawRendererBase, IDisposable
+    where TContext : struct, IDebugDrawContext
+{
+    private readonly int perMeshBufferCapacity;
+    private readonly int maxTotalInstances;
+
+    private readonly TContext glContext;
+
+    private Shader<TContext> shader = null!;
+    private VertexArray<TContext> vao = null!;
+
+    // Vertex and instance buffers
+    private SSBO<TContext, Vector3> vertexPositionSSBO = null!;
+    private GLBuffer<TContext, uint> indexBuffer = null!;
+
+    // Draw command buffer
+    private GLBuffer<TContext, DrawElementsIndirectCommand> drawCommandBuffer = null!;
+    private DrawElementsIndirectCommand[] drawCommands = [];
+    private int drawCommandsStartIndex;
+    private int triangleDrawCount;
+    private int lineDrawCount;
+
+    // Instance buffer
+    private PersistentMappedSSBO<TContext, InstanceData> instanceDataSSBO = null!;
+    private int totalInstanceCount;
+
+    // SSBO binding points
+    private const uint VertexPositionBindingPoint = 0;
+    private const uint InstanceDataBindingPoint = 1;
+
+    private Matrix4x4 viewProj;
+
+    public DebugDrawRenderer(TContext glContext, Action? onRegisterCustomMeshes = null, int perMeshBufferCapacity = 10_000, int maxTotalInstances = 100_000)
+    {
+        this.glContext = glContext;
+        this.perMeshBufferCapacity = perMeshBufferCapacity;
+        this.maxTotalInstances = maxTotalInstances;
+
+        Init(onRegisterCustomMeshes);
+    }
+
+    public void Dispose()
+    {
+        instanceDataSSBO?.Dispose();
+        drawCommandBuffer?.Dispose();
+        vertexPositionSSBO?.Dispose();
+        indexBuffer?.Dispose();
+        vao?.Dispose();
+        shader?.Dispose();
+    }
+
+    public void BeginRender(Matrix4x4 viewProj)
+    {
+        this.viewProj = viewProj;
+
+        // Clear last frame's instances
+        for (int i = 0; i < instanceLists.Length; i++)
+            instanceLists[i].Clear();
+    }
+
+    public unsafe void EndRender()
+    {
+        // Exit early if no instances to draw
+        bool hasInstances = false;
+        for (int i = 0; i < instanceLists.Length; i++)
+        {
+            if (instanceLists[i].Count > 0)
+            {
+                hasInstances = true;
+                break;
+            }
+        }
+
+        if (!hasInstances)
+            return;
+
+        BuildDrawCommandsAndInstanceData();
+
+        if (triangleDrawCount + lineDrawCount == 0)
+            return;
+
+        GLState previousState = SaveGLState();
+        SetupGLState();
+
+        shader.Bind();
+        shader.UploadMat4("uViewProj", viewProj);
+
+        vertexPositionSSBO.Bind(VertexPositionBindingPoint);
+        instanceDataSSBO.Bind(InstanceDataBindingPoint);
+        vao.Bind();
+        drawCommandBuffer.Bind();
+
+        if (triangleDrawCount > 0)
+        {
+            glContext.MultiDrawElementsIndirect(GLConst.PrimitiveType_Triangles, GLConst.DrawElementsType_UnsignedInt, (void*)nint.Zero, (uint)triangleDrawCount, 0);
+        }
+
+        if (lineDrawCount > 0)
+        {
+            uint lineCommandOffset = (uint)(triangleDrawCount * sizeof(DrawElementsIndirectCommand));
+
+            glContext.MultiDrawElementsIndirect(GLConst.PrimitiveType_Lines, GLConst.DrawElementsType_UnsignedInt, (void*)lineCommandOffset, (uint)lineDrawCount, 0);
+        }
+
+        // Reset state
+        RestoreGLState(previousState);
+
+        drawCommandBuffer.Unbind();
+        instanceDataSSBO.Unbind();
+        vertexPositionSSBO.Unbind();
+        vao.Unbind();
+        shader.Unbind();
+    }
+
+    private void Init(Action? onRegisterCustomMeshes)
+    {
+        InitPrimitives(perMeshBufferCapacity);
+
+        onRegisterCustomMeshes?.Invoke();
+
+        CreateShader();
+        InitBuffers();
+        InitCachedListsAndLookup();
+
+        int meshCount = MeshIds.Length;
+        // We start filling the draw command buffer from the middle
+        drawCommandsStartIndex = meshCount / 2;
+        // We need to use twice the number of meshes becaus we fill the buffer from the middle
+        // and do not know how many triangle vs line draws there will be
+        drawCommands = new DrawElementsIndirectCommand[meshCount * 2];
+
+        IsInitialized = true;
+    }
+
+    private unsafe void BuildDrawCommandsAndInstanceData()
+    {
+        totalInstanceCount = 0;
+        triangleDrawCount = 0;
+        lineDrawCount = 0;
+
+        int triangleWriteIndex = drawCommandsStartIndex;
+        int lineWriteIndex = drawCommandsStartIndex + 1;
+
+        Span<InstanceData> instanceDataBuffer = instanceDataSSBO.GetMappedSpan();
+
+        for (int i = 0; i < meshInfos.Length; i++)
+        {
+            List<InstanceData> perMeshInstances = instanceLists[i];
+            int instanceCount = perMeshInstances.Count;
+
+            if (instanceCount == 0)
+                continue;
+
+            // Ensure we don't exceed capacity
+            if (totalInstanceCount + instanceCount > maxTotalInstances)
+            {
+                DebugDrawException.ThrowIf.IsTrue(true, "Exceeded max total instances in DebugDrawRenderer");
+                break;
+            }
+
+            MeshInfo meshInfo = meshInfos[i];
+
+            CollectionsMarshal.AsSpan(perMeshInstances)
+                .CopyTo(instanceDataBuffer.Slice(totalInstanceCount, instanceCount));
+
+            DrawElementsIndirectCommand command = new()
+            {
+                First = (uint)meshInfo.IndexBase,
+                Count = (uint)meshInfo.IndexCount,
+                InstanceCount = (uint)instanceCount,
+                BaseVertex = meshInfo.VertexBase,
+                BaseInstance = (uint)totalInstanceCount
+            };
+
+            // Add to appropriate array based on topology
+            if (meshInfo.Topo is Topology.TriangleList)
+            {
+                DebugDrawException.ThrowIf.IsTrue(triangleWriteIndex < 0, "Triangle buffer overflow in DebugDrawRenderer");
+
+                drawCommands[triangleWriteIndex--] = command;
+                triangleDrawCount++;
+            }
+            else if (meshInfo.Topo is Topology.LineList)
+            {
+                DebugDrawException.ThrowIf.IsTrue(lineWriteIndex >= drawCommands.Length, "Line buffer overflow in DebugDrawRenderer");
+
+                drawCommands[lineWriteIndex++] = command;
+                lineDrawCount++;
+            }
+
+            totalInstanceCount += instanceCount;
+        }
+
+        drawCommandBuffer.Update(new ReadOnlySpan<DrawElementsIndirectCommand>(drawCommands, triangleWriteIndex + 1, triangleDrawCount + lineDrawCount));
+    }
+
+    private void SetupGLState()
+    {
+        glContext.Disable(GLConst.GLEnum_CullFace);
+        glContext.Enable(GLConst.GLEnum_DepthTest);
+        glContext.DepthFunc(GLConst.DepthFunction_Lequal);
+        glContext.Enable(GLConst.GLEnum_Blend);
+        glContext.BlendFunc(GLConst.BlendingFactor_SrcAlpha, GLConst.BlendingFactor_OneMinusSrcAlpha);
+    }
+
+    private unsafe GLState SaveGLState()
+    {
+        bool cullFaceEnabled = glContext.IsEnabled(GLConst.GLEnum_CullFace);
+        bool depthTestEnabled = glContext.IsEnabled(GLConst.GLEnum_DepthTest);
+
+        int depthFunc = 0;
+        glContext.GetIntegerv(GLConst.GetPName_DepthFunc, &depthFunc);
+
+        bool blendEnabled = glContext.IsEnabled(GLConst.GLEnum_Blend);
+
+        int blendSrc = 0, blendDst = 0;
+        glContext.GetIntegerv(GLConst.GetPName_BlendSrc, &blendSrc);
+        glContext.GetIntegerv(GLConst.GetPName_BlendDst, &blendDst);
+
+        return new GLState
+        (
+            cullFaceEnabled: cullFaceEnabled,
+            depthTestEnabled: depthTestEnabled,
+            depthFunc: (uint)depthFunc,
+            blendEnabled: blendEnabled,
+            blendSrcFactor: (uint)blendSrc,
+            blendDstFactor: (uint)blendDst
+        );
+    }
+
+    private void RestoreGLState(GLState state)
+    {
+        // Restore capabilities
+        if (state.CullFaceEnabled)
+            glContext.Enable(GLConst.GLEnum_CullFace);
+        else
+            glContext.Disable(GLConst.GLEnum_CullFace);
+
+        if (state.DepthTestEnabled)
+            glContext.Enable(GLConst.GLEnum_DepthTest);
+        else
+            glContext.Disable(GLConst.GLEnum_DepthTest);
+
+        glContext.DepthFunc(state.DepthFunc);
+
+        if (state.BlendEnabled)
+            glContext.Enable(GLConst.GLEnum_Blend);
+        else
+            glContext.Disable(GLConst.GLEnum_Blend);
+
+        glContext.BlendFunc(state.BlendSrcFactor, state.BlendDstFactor);
+    }
+
+    private void InitBuffers()
+    {
+        vertexPositionSSBO = new SSBO<TContext, Vector3>(glContext, CollectionsMarshal.AsSpan(PackedVertices), GLConst.BufferTargetARB_ShaderStorageBuffer, GLConst.BufferStorageMask_None);
+        indexBuffer = new GLBuffer<TContext, uint>(glContext, CollectionsMarshal.AsSpan(PackedIndices), GLConst.BufferTargetARB_ElementArrayBuffer, GLConst.VertexBufferObjectUsage_StaticDraw);
+
+        instanceDataSSBO = new PersistentMappedSSBO<TContext, InstanceData>(glContext, maxTotalInstances);
+        drawCommandBuffer = new GLBuffer<TContext, DrawElementsIndirectCommand>(glContext, GLConst.BufferTargetARB_DrawIndirectBuffer, GLConst.VertexBufferObjectUsage_DynamicDraw);
+
+        vao = new VertexArray<TContext>(glContext);
+        vao.BindElementBuffer(indexBuffer);
+    }
+
+    private void CreateShader()
+    {
+        const string vertexShader =
+        @"
+            #version 460 core
+
+            // SSBO for vertex positions
+            layout(std430, binding = 0) readonly buffer VertexPositionBuffer
+            {
+                float positions[];
+            };
+
+            // SSBO for instance data
+            struct InstanceData
+            {
+                mat4 Model;
+                uint Color;
+            };
+
+            layout(std430, binding = 1) readonly buffer InstanceBuffer
+            {
+                InstanceData instances[];
+            };
+
+            uniform mat4 uViewProj;
+
+            out vec4 FragColor;
+            
+            void main()
+            {
+                uint vertexIndex = uint(gl_VertexID);
+                uint baseIdx = vertexIndex * 3u;
+                vec3 Position = vec3(positions[baseIdx], positions[baseIdx + 1u], positions[baseIdx + 2u]);
+
+                uint instanceIndex = gl_BaseInstance + uint(gl_InstanceID);
+                InstanceData instance = instances[instanceIndex];
+
+                float r = float(bitfieldExtract(instance.Color, 0, 8)) / 255.0;
+                float g = float(bitfieldExtract(instance.Color, 8, 8)) / 255.0;
+                float b = float(bitfieldExtract(instance.Color, 16, 8)) / 255.0;
+                float a = float(bitfieldExtract(instance.Color, 24, 8)) / 255.0;
+
+                FragColor = vec4(r, g, b, a);
+
+                gl_Position = uViewProj * instance.Model * vec4(Position, 1.0);
+            }
+        ";
+
+        const string fragmentShader =
+        @"
+            #version 460 core
+
+			layout(location = 0) out vec4 outColor;
+
+            in vec4 FragColor;
+
+            void main()
+            {
+                outColor = FragColor;
+            }
+        ";
+
+        shader = new Shader<TContext>(glContext, "DebugDrawMeshes", vertexShader, fragmentShader);
+    }
+
+    private readonly struct GLState
+    {
+        public readonly bool CullFaceEnabled;
+        public readonly bool DepthTestEnabled;
+        public readonly uint DepthFunc;
+        public readonly bool BlendEnabled;
+        public readonly uint BlendSrcFactor;
+        public readonly uint BlendDstFactor;
+
+        public GLState(bool cullFaceEnabled, bool depthTestEnabled, uint depthFunc, bool blendEnabled, uint blendSrcFactor, uint blendDstFactor)
+        {
+            CullFaceEnabled = cullFaceEnabled;
+            DepthTestEnabled = depthTestEnabled;
+            DepthFunc = depthFunc;
+            BlendEnabled = blendEnabled;
+            BlendSrcFactor = blendSrcFactor;
+            BlendDstFactor = blendDstFactor;
+        }
+    }
+}

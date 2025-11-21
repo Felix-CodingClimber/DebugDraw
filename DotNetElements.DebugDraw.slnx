@@ -1,8 +1,0 @@
-<Solution>
-  <Project Path="Examples/DotNetElements.DebugDraw.Examples.OpenTk/DotNetElements.DebugDraw.Examples.OpenTk.csproj" />
-  <Project Path="Examples/DotNetElements.DebugDraw.Examples.SilkNet/DotNetElements.DebugDraw.Examples.Silk.Net.csproj" />
-  <Project Path="src/DotNetElements.DebugDraw.OpenTk/DotNetElements.DebugDraw.OpenTk.csproj" />
-  <Project Path="src/DotNetElements.DebugDraw.Silk.Net/DotNetElements.DebugDraw.Silk.Net.csproj" />
-  <Project Path="src/DotNetElements.DebugDraw/DotNetElements.DebugDraw.Core.csproj" />
-  <Project Path="tests/DotNetElements.DebugDraw.Tests/DotNetElements.DebugDraw.Tests.csproj" Id="ea69e8f1-94fa-4b7f-87c3-f6dec3f7a25b" />
-</Solution>

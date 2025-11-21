@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Silk.NET.Input" Version="2.22.0" />
+		<PackageReference Include="Silk.NET.OpenGL.Extensions.ImGui" Version="2.22.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\DotNetElements.DebugRenderer.Silk.Net\DotNetElements.DebugRenderer.Silk.Net.csproj" />
+		<ProjectReference Include="..\..\src\DotNetElements.DebugRenderer\DotNetElements.DebugRenderer.Core.csproj" />
+	</ItemGroup>
+
+</Project>
