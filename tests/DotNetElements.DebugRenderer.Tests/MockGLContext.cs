@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using DotNetElements.DebugRenderer.Core;
+using DotNetElements.DebugRenderer.Core.Graphics;
 
 namespace DotNetElements.DebugRenderer.Tests;
 
@@ -8,25 +9,24 @@ namespace DotNetElements.DebugRenderer.Tests;
 /// </summary>
 public struct MockGLContext : IDebugDrawContext
 {
-    private readonly Dictionary<uint, byte[]> buffers;
-    private readonly Dictionary<uint, nint> mappedBuffers;
-    private readonly HashSet<uint> shaders;
-    private readonly HashSet<uint> programs;
-    private readonly HashSet<uint> vertexArrays;
-    private readonly Dictionary<uint, bool> capabilities;
+    public Dictionary<uint, byte[]> Buffers { get; private init; }
+    public Dictionary<uint, nint> MappedBuffers { get; private init; }
+    public HashSet<uint> Shaders { get; private init; }
+    public HashSet<uint> Programs { get; private init; }
+    public HashSet<uint> VertexArrays { get; private init; }
+    public Dictionary<uint, bool> Capabilities { get; private init; }
+    public List<DrawCall> DrawCalls { get; private init; }
 
     private uint nextId;
 
-    public List<DrawCall> DrawCalls { get; }
-
     public MockGLContext()
     {
-        buffers = [];
-        mappedBuffers = [];
-        shaders = [];
-        programs = [];
-        vertexArrays = [];
-        capabilities = [];
+        Buffers = [];
+        MappedBuffers = [];
+        Shaders = [];
+        Programs = [];
+        VertexArrays = [];
+        Capabilities = [];
 
         nextId = 1;
 
@@ -36,7 +36,7 @@ public struct MockGLContext : IDebugDrawContext
     public void CreateBuffers(uint n, out uint buffer)
     {
         buffer = nextId++;
-        buffers[buffer] = [];
+        Buffers[buffer] = [];
     }
 
     public readonly unsafe void NamedBufferStorage<T>(uint buffer, nuint size, ReadOnlySpan<T> data, uint usage)
@@ -53,7 +53,7 @@ public struct MockGLContext : IDebugDrawContext
             Buffer.MemoryCopy(src, dst, size, (nuint)(data.Length * sizeof(T)));
         }
 
-        buffers[buffer] = storage;
+        Buffers[buffer] = storage;
     }
 
     public readonly unsafe void NamedBufferStorage(uint buffer, nuint size, void* data, uint usage)
@@ -68,7 +68,7 @@ public struct MockGLContext : IDebugDrawContext
             Buffer.MemoryCopy(data, dst, size, size);
         }
 
-        buffers[buffer] = storage;
+        Buffers[buffer] = storage;
     }
 
     public readonly unsafe void NamedBufferData<T>(uint buffer, nuint size, ReadOnlySpan<T> data, uint usage)
@@ -85,13 +85,13 @@ public struct MockGLContext : IDebugDrawContext
             Buffer.MemoryCopy(src, dst, size, (nuint)(data.Length * sizeof(T)));
         }
 
-        buffers[buffer] = storage;
+        Buffers[buffer] = storage;
     }
 
     public readonly unsafe void NamedBufferSubData<T>(uint buffer, nint offset, nuint size, ReadOnlySpan<T> data)
         where T : unmanaged
     {
-        if (!buffers.TryGetValue(buffer, out byte[]? storage))
+        if (!Buffers.TryGetValue(buffer, out byte[]? storage))
             throw new InvalidOperationException($"Buffer {buffer} not found");
 
         fixed (T* src = data)
@@ -103,35 +103,35 @@ public struct MockGLContext : IDebugDrawContext
 
     public readonly unsafe nint MapNamedBufferRange(uint buffer, nint offset, nuint length, uint access)
     {
-        if (!buffers.TryGetValue(buffer, out byte[]? storage))
+        if (!Buffers.TryGetValue(buffer, out byte[]? storage))
             throw new InvalidOperationException($"Buffer {buffer} not found");
 
         nint ptr = Marshal.AllocHGlobal((int)length);
-        mappedBuffers[buffer] = ptr;
+        MappedBuffers[buffer] = ptr;
 
         return ptr;
     }
 
     public readonly void UnmapNamedBuffer(uint buffer)
     {
-        if (!mappedBuffers.TryGetValue(buffer, out nint ptr))
+        if (!MappedBuffers.TryGetValue(buffer, out nint ptr))
             throw new InvalidOperationException($"Buffer {buffer} is not mapped");
 
         Marshal.FreeHGlobal(ptr);
-        mappedBuffers.Remove(buffer);
+        MappedBuffers.Remove(buffer);
     }
 
     public readonly void DeleteBuffers(uint n, uint[] bufferIds)
     {
         foreach (uint id in bufferIds)
         {
-            buffers.Remove(id);
+            Buffers.Remove(id);
 
-            if (!mappedBuffers.TryGetValue(id, out nint ptr))
+            if (!MappedBuffers.TryGetValue(id, out nint ptr))
                 continue;
 
             Marshal.FreeHGlobal(ptr);
-            mappedBuffers.Remove(id);
+            MappedBuffers.Remove(id);
         }
     }
 
@@ -141,13 +141,13 @@ public struct MockGLContext : IDebugDrawContext
     public void CreateVertexArrays(uint n, out uint array)
     {
         array = nextId++;
-        vertexArrays.Add(array);
+        VertexArrays.Add(array);
     }
 
     public readonly void DeleteVertexArrays(uint n, uint[] arrays)
     {
         foreach (uint id in arrays)
-            vertexArrays.Remove(id);
+            VertexArrays.Remove(id);
     }
 
     public readonly void VertexArrayElementBuffer(uint vaobj, uint buffer) { }
@@ -156,12 +156,12 @@ public struct MockGLContext : IDebugDrawContext
     public uint CreateShader(uint type)
     {
         uint id = nextId++;
-        shaders.Add(id);
+        Shaders.Add(id);
 
         return id;
     }
 
-    public readonly void DeleteShader(uint shader) => shaders.Remove(shader);
+    public readonly void DeleteShader(uint shader) => Shaders.Remove(shader);
     public readonly void DetachShader(uint program, uint shader) { }
     public readonly void ShaderSource(uint shader, string source) { }
     public readonly void CompileShader(uint shader) { }
@@ -171,30 +171,38 @@ public struct MockGLContext : IDebugDrawContext
     public uint CreateProgram()
     {
         uint id = nextId++;
-        programs.Add(id);
+        Programs.Add(id);
 
         return id;
     }
 
-    public readonly void DeleteProgram(uint program) => programs.Remove(program);
+    public readonly void DeleteProgram(uint program) => Programs.Remove(program);
     public readonly void GetProgram(uint program, uint pname, out int param) => param = 1; // Success
     public readonly void LinkProgram(uint program) { }
     public readonly void AttachShader(uint program, uint shader) { }
     public readonly void UseProgram(uint program) { }
     public readonly string GetProgramInfoLog(uint program) => string.Empty;
     public readonly unsafe void UniformMatrix4fv(int location, uint count, bool transpose, float* value) { }
-    public readonly void GetProgramInterface(uint program, uint programInterface, uint pname, out int param) => param = 0;
-    
+    public readonly void GetProgramInterface(uint program, uint programInterface, uint pname, out int param)
+    {
+        if (pname is GLConst.ProgramInterfacePName_ActiveResources)
+            param = 1;
+        else if (pname is GLConst.ProgramInterfacePName_MaxNameLength)
+            param = "uViewProj".Length;
+        else
+            param = 0;
+    }
+
     public readonly void GetProgramResource(uint program, uint programInterface, uint index, ReadOnlySpan<uint> properties, out uint length, Span<int> values)
     {
-        length = 0;
-        values.Clear();
+        length = 1;
+        values[0] = -1;
     }
 
     public readonly void GetProgramResourceName(uint program, uint programInterface, uint index, uint bufSize, out uint length, out string name)
     {
-        length = 0;
-        name = string.Empty;
+        name = "uViewProj";
+        length = (uint)name.Length;
     }
 
     public readonly unsafe void MultiDrawElementsIndirect(uint mode, uint type, void* indirect, uint drawcount, uint stride)
@@ -202,9 +210,9 @@ public struct MockGLContext : IDebugDrawContext
         DrawCalls.Add(new DrawCall(mode, type, drawcount, stride));
     }
 
-    public readonly void Enable(uint cap) => capabilities[cap] = true;
-    public readonly void Disable(uint cap) => capabilities[cap] = false;
-    public readonly bool IsEnabled(uint cap) => capabilities.TryGetValue(cap, out bool enabled) && enabled;
+    public readonly void Enable(uint cap) => Capabilities[cap] = true;
+    public readonly void Disable(uint cap) => Capabilities[cap] = false;
+    public readonly bool IsEnabled(uint cap) => Capabilities.TryGetValue(cap, out bool enabled) && enabled;
     public readonly void DepthFunc(uint func) { }
     public readonly void BlendFunc(uint sfactor, uint dfactor) { }
     public readonly unsafe void GetIntegerv(uint pname, int* data)
