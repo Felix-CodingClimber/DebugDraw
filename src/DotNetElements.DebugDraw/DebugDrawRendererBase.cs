@@ -13,29 +13,29 @@ public class DebugDrawRendererBase
     private static readonly Dictionary<int, List<InstanceData>> staticInstancesSetup = [];
 
     // CPU-side staging for mesh creation
-    protected static List<Vector3> packedVertices = [];
-    protected static List<uint> packedIndices = [];
+    protected static List<Vector3> PackedVertices = [];
+    protected static List<uint> PackedIndices = [];
 
     // Cached lists and lookup
-    protected static int[] meshIds = null!;
+    protected static int[] MeshIds = null!;
     internal static MeshInfo[] meshInfos = null!;
     internal static List<InstanceData>[] instanceLists = null!;
     internal static FrozenDictionary<int, List<InstanceData>> instanceListsLookup = FrozenDictionary<int, List<InstanceData>>.Empty;
 
-    protected static bool isInitialized = false;
+    protected static bool IsInitialized = false;
 
     public static void RegisterMesh(int id, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
     {
-        DebugDrawException.ThrowIf.IsTrue(isInitialized, "Cannot register new debug draw meshes after initialization.");
+        DebugDrawException.ThrowIf.IsTrue(IsInitialized, "Cannot register new debug draw meshes after initialization.");
         DebugDrawException.ThrowIf.IsTrue(meshMapSetup.ContainsKey(id), $"Debug draw mesh with id {id} is already registered.");
 
         staticInstancesSetup[id] = new List<InstanceData>(10_000);
 
-        int vertexBase = packedVertices.Count;
-        packedVertices.AddRange(vertices);
+        int vertexBase = PackedVertices.Count;
+        PackedVertices.AddRange(vertices);
 
-        int indexBase = packedIndices.Count;
-        packedIndices.AddRange(indices);
+        int indexBase = PackedIndices.Count;
+        PackedIndices.AddRange(indices);
 
         meshMapSetup[id] = new MeshInfo(topology, vertexBase, vertices.Length, indexBase, indices.Length);
     }
@@ -56,8 +56,8 @@ public class DebugDrawRendererBase
 
         PrimitiveRegistry primitives = MeshBuilder.BuildPrimitives();
         meshMapSetup = primitives.MeshMap;
-        packedVertices = primitives.PackedVertices;
-        packedIndices = primitives.PackedIndices;
+        PackedVertices = primitives.PackedVertices;
+        PackedIndices = primitives.PackedIndices;
     }
 
     protected static void InitCachedListsAndLookup()
@@ -66,14 +66,14 @@ public class DebugDrawRendererBase
 
         int meshCount = meshMapSetup.Count;
 
-        meshIds = new int[meshCount];
+        MeshIds = new int[meshCount];
         meshInfos = new MeshInfo[meshCount];
         instanceLists = new List<InstanceData>[meshCount];
 
         int index = 0;
         foreach ((int meshId, MeshInfo meshInfo) in meshMapSetup)
         {
-            meshIds[index] = meshId;
+            MeshIds[index] = meshId;
             meshInfos[index] = meshInfo;
             instanceLists[index] = instanceListsLookup[meshId];
             index++;

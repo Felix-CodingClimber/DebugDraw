@@ -125,13 +125,13 @@ internal static unsafe class ImGuiBackend
             clip_origin_lower_left = false;
 
         GL.Viewport(0, 0, fbWidth, fbHeight);
-        float L = drawData.DisplayPos.X;
-        float R = drawData.DisplayPos.X + drawData.DisplaySize.X;
-        float T = drawData.DisplayPos.Y;
-        float B = drawData.DisplayPos.Y + drawData.DisplaySize.Y;
+        float l = drawData.DisplayPos.X;
+        float r = drawData.DisplayPos.X + drawData.DisplaySize.X;
+        float t = drawData.DisplayPos.Y;
+        float b = drawData.DisplayPos.Y + drawData.DisplaySize.Y;
         if (clip_origin_lower_left == false)
-            (T, B) = (B, T); // Swap top and bottom if origin is upper left.
-        Matrix4 mvp = Matrix4.CreateOrthographicOffCenter(L, R, B, T, -1, 1);
+            (t, b) = (b, t); // Swap top and bottom if origin is upper left.
+        Matrix4 mvp = Matrix4.CreateOrthographicOffCenter(l, r, b, t, -1, 1);
         GL.UseProgram(bd->ShaderHandle);
         GL.Uniform1(bd->UniformLocationTex, 0);
         GL.UniformMatrix4(bd->UniformLocationProjMtx, true, ref mvp);
@@ -206,8 +206,8 @@ internal static unsafe class ImGuiBackend
                 if (cmd.UserCallback != 0)
                 {
                     // FIXME: ...
-                    nint ImDrawCallback_ResetRenderState = -8;
-                    if (cmd.UserCallback == ImDrawCallback_ResetRenderState)
+                    nint imDrawCallback_ResetRenderState = -8;
+                    if (cmd.UserCallback == imDrawCallback_ResetRenderState)
                     {
                         SetupRenderState(drawData, fbWidth, fbHeight, vao);
                     }

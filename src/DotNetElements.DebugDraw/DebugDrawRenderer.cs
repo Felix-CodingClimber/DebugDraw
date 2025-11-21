@@ -129,14 +129,14 @@ public sealed class DebugDrawRenderer<TContext> : DebugDrawRendererBase, IDispos
         InitBuffers();
         InitCachedListsAndLookup();
 
-        int meshCount = meshIds.Length;
+        int meshCount = MeshIds.Length;
         // We start filling the draw command buffer from the middle
         drawCommandsStartIndex = meshCount / 2;
         // We need to use twice the number of meshes becaus we fill the buffer from the middle
         // and do not know how many triangle vs line draws there will be
         drawCommands = new DrawElementsIndirectCommand[meshCount * 2];
 
-        isInitialized = true;
+        IsInitialized = true;
     }
 
     private unsafe void BuildDrawCommandsAndInstanceData()
@@ -260,8 +260,8 @@ public sealed class DebugDrawRenderer<TContext> : DebugDrawRendererBase, IDispos
 
     private void InitBuffers()
     {
-        vertexPositionSSBO = new SSBO<TContext, Vector3>(glContext, CollectionsMarshal.AsSpan(packedVertices), GLConst.BufferTargetARB_ShaderStorageBuffer, GLConst.BufferStorageMask_None);
-        indexBuffer = new GLBuffer<TContext, uint>(glContext, CollectionsMarshal.AsSpan(packedIndices), GLConst.BufferTargetARB_ElementArrayBuffer, GLConst.VertexBufferObjectUsage_StaticDraw);
+        vertexPositionSSBO = new SSBO<TContext, Vector3>(glContext, CollectionsMarshal.AsSpan(PackedVertices), GLConst.BufferTargetARB_ShaderStorageBuffer, GLConst.BufferStorageMask_None);
+        indexBuffer = new GLBuffer<TContext, uint>(glContext, CollectionsMarshal.AsSpan(PackedIndices), GLConst.BufferTargetARB_ElementArrayBuffer, GLConst.VertexBufferObjectUsage_StaticDraw);
 
         instanceDataSSBO = new PersistentMappedSSBO<TContext, InstanceData>(glContext, maxTotalInstances);
         drawCommandBuffer = new GLBuffer<TContext, DrawElementsIndirectCommand>(glContext, GLConst.BufferTargetARB_DrawIndirectBuffer, GLConst.VertexBufferObjectUsage_DynamicDraw);

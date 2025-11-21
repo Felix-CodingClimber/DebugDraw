@@ -167,10 +167,10 @@ internal sealed class GameWindow : IDisposable
         drawList.AddLine(new Vector2(centerX, centerY - size), new Vector2(centerX, centerY + size), DebugColor.Black);
 
         // Render FPS in the top-left corner
-        drawList.AddText(new Vector2(10, 10), DebugColor.White, $"FPS: {currentFps:F1}");
+        drawList.AddText(ImGui.GetFont(), 30f, new Vector2(10, 10), DebugColor.White, $"FPS: {currentFps:F1}");
 
         // Render short instructions
-        drawList.AddText(new Vector2(10, viewportHeight - 20), DebugColor.White, "WASD: Move  QE: Up/Down  Mouse: Look Around  Esc: Quit");
+        drawList.AddText(ImGui.GetFont(), 30f, new Vector2(10, viewportHeight - 40), DebugColor.White, "WASD: Move  QE: Up/Down  Mouse: Look Around  Esc: Quit");
 
         imGuiController.Render();
     }
