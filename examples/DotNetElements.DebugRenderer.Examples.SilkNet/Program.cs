@@ -1,8 +1,8 @@
 ﻿using System.Numerics;
-using DotNetElements.DebugDraw.Silk.Net;
 using DotNetElements.DebugRenderer.Core;
 using DotNetElements.DebugRenderer.Core.Primitives;
 using DotNetElements.DebugRenderer.Examples.Silk.Net;
+using DotNetElements.DebugRenderer.Silk.Net;
 
 uint debugColorGridLines = DebugColor.FromRGBA(77, 77, 77, 255);
 uint debugColorXAxis = DebugColor.FromRGBA(246, 54, 82, 255);

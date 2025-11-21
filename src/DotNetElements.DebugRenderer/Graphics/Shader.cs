@@ -1,5 +1,4 @@
 ﻿using System.Numerics;
-using DotNetElements.DebugDraw.Core;
 
 namespace DotNetElements.DebugRenderer.Core.Graphics;
 
