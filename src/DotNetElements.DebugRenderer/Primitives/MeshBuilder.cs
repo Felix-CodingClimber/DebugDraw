@@ -19,6 +19,10 @@ internal static class MeshBuilder
 
     public static PrimitiveRegistry BuildPrimitives()
     {
+        meshMap.Clear();
+        packedVertices.Clear();
+        packedIndices.Clear();
+
         BuildBox();
         BuildSphere();
         BuildCylinder();
