@@ -174,9 +174,9 @@ public sealed class DebugDrawRenderer<TContext> : DebugDrawRendererBase, IDispos
 
             DrawElementsIndirectCommand command = new()
             {
-                First = (uint)meshInfo.IndexBase,
                 Count = (uint)meshInfo.IndexCount,
                 InstanceCount = (uint)instanceCount,
+                First = (uint)meshInfo.IndexBase,
                 BaseVertex = meshInfo.VertexBase,
                 BaseInstance = (uint)totalInstanceCount
             };
