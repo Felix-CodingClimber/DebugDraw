@@ -22,7 +22,7 @@ public class DebugDrawRendererBase
     internal List<InstanceData>[] instanceLists = null!;
     internal FrozenDictionary<int, List<InstanceData>> instanceListsLookup = FrozenDictionary<int, List<InstanceData>>.Empty;
 
-    protected static bool IsInitialized = false;
+    protected bool IsInitialized = false;
 
     public void RegisterMesh(int id, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
     {
