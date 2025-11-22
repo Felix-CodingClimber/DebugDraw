@@ -1,4 +1,8 @@
-﻿using System;
+﻿// Based on ImGui.NET_OpenTK_Sample by NogginBops
+// Source: https://github.com/NogginBops/ImGui.NET_OpenTK_Sample
+// License: MIT
+// Modified for DotNetElements.DebugDraw
+
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using ImGuiNET;
