@@ -24,7 +24,7 @@ public class DebugDrawRendererBase
 
     protected bool IsInitialized = false;
 
-    public void RegisterMesh(int id, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
+    internal void RegisterMesh(int id, Topology topology, ReadOnlySpan<Vector3> vertices, ReadOnlySpan<uint> indices)
     {
         DebugDrawException.ThrowIf.IsTrue(IsInitialized, "Cannot register new debug draw meshes after initialization.");
         DebugDrawException.ThrowIf.IsTrue(meshMapSetup.ContainsKey(id), $"Debug draw mesh with id {id} is already registered.");
@@ -41,7 +41,7 @@ public class DebugDrawRendererBase
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void AddInstance(int meshId, in Matrix4x4 model, uint color)
+    internal void AddInstance(int meshId, in Matrix4x4 model, uint color)
     {
         if (!instanceListsLookup.TryGetValue(meshId, out List<InstanceData>? instanceDataBuffer))
             throw new DebugDrawException("Invalid mesh/topology key in debug draw instance.");
