@@ -11,7 +11,7 @@ A high-performance debug rendering library for .NET, providing an immediate-mode
 - No runtime allocations during rendering
 - Support for common 3D debug primitives: boxes, spheres, lines, cylinders, cones, capsules, arrows, and grids (wireframe and solid)
 - Custom mesh registration support
-- Backend implementations for OpenTK and Silk.NET (Easy to extend to other OpenGL bindings)
+- Backend implementations for OpenTK and Silk.NET (easy to extend to other OpenGL bindings)
 
 ## Requirements
 
@@ -25,12 +25,12 @@ Choose the backend that matches your application:
 
 ### OpenTK Backend
 ```
-dotnet add package DotNetElements.DebugRenderer.OpenTk
+dotnet package add DotNetElements.DebugRenderer.OpenTk
 ```
 
 ### Silk.NET Backend
 ```
-dotnet add package DotNetElements.DebugRenderer.Silk.Net
+dotnet package add DotNetElements.DebugRenderer.Silk.Net
 ```
 
 ## Quick Start
@@ -51,11 +51,11 @@ void OnRender()
     debugDrawRenderer.BeginRender(viewProjectionMatrix);
 
     // Draw primitives
-    DebugDraw.Box(new Vector3(0, 0, 0), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green, wireframe: false);
+    DebugDraw.Box(new Vector3(0, 0, 0), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green);
     
     DebugDraw.Line(Vector3.Zero, Vector3.UnitX, DebugColor.Red);
     
-    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan);
+    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan, wireframe: false);
 
     debugDrawRenderer.EndRender();
 }
@@ -80,11 +80,11 @@ void OnRender()
     debugDrawRenderer.BeginRender(viewProjectionMatrix);
 
     // Draw primitives
-    DebugDraw.Box(new Vector3(0, 0, 0), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green, wireframe: false);
+    DebugDraw.Box(new Vector3(0, 0, 0), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green);
     
     DebugDraw.Line(Vector3.Zero, Vector3.UnitX, DebugColor.Red);
     
-    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan);
+    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan, wireframe: false);
 
     debugDrawRenderer.EndRender();
 }
@@ -108,7 +108,8 @@ debugDrawRenderer.Dispose();
 
 ## Custom Meshes
 
-You can register custom meshes for repeated drawing:
+To render custom meshes, you first need to register them with the `DebugDraw.RegisterCustomMesh` method (this can be only done during initialization).
+Once registered, you can draw them using the `DebugDraw.CustomMesh` method.
 
 ```csharp
 void OnLoad()
@@ -119,13 +120,23 @@ void OnLoad()
 void OnRegisterCustomMeshes()
 {
     // Register a grid mesh
-    DebugDraw.RegisterGridMesh(gridId: 1, width: 10f, height: 10f, spacing: 1f);
+    DebugDraw.RegisterGridMesh(meshId: 1, width: 10f, height: 10f, spacing: 1f);
+
+	// Register other custom mesh
+
+	Vector3[] vertices = ...; // Your vertex data
+	uint[] indices = ...; // Your index data
+
+	DebugDraw.RegisterCustomMesh(meshId: 2, Topology.TriangleList, vertices, indices)
 }
 
 void OnRender()
 {
 	// Draw the custom mesh
 	DebugDraw.Grid(meshId: 1, center: Vector3.Zero, GridPlane.XZ, DebugColor.White);
+
+	Matrix4x4 model = Matrix4x4.Identity;
+	DebugDraw.CustomMesh(meshId: 2, model, DebugColor.Yellow);
 }
 ```
 
