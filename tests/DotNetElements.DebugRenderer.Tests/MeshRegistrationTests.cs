@@ -1,6 +1,7 @@
 using System.Numerics;
 using DotNetElements.DebugRenderer.Core;
 using DotNetElements.DebugRenderer.Core.Primitives;
+using DotNetElements.DebugRenderer.Tests.Mocks;
 
 namespace DotNetElements.DebugRenderer.Tests;
 
@@ -13,7 +14,8 @@ public class MeshRegistrationTests
         Vector3[] vertices = [new(0, 0, 0), new(1, 0, 0), new(0, 1, 0)];
         uint[] indices = [0, 1, 2];
 
-        MockGLContext glContext = new();
+        GLContextState contextState = new();
+        MockGLContext glContext = new(contextState);
         using DebugDrawRenderer<MockGLContext> renderer = new(
             glContext,
             onRegisterCustomMeshes: () =>
@@ -27,7 +29,7 @@ public class MeshRegistrationTests
     [Fact]
     public void RegisterCustomMesh_AfterInitialization_ThrowsException()
     {
-        using DebugDrawRenderer<MockGLContext> renderer = new(new MockGLContext());
+        using DebugDrawRenderer<MockGLContext> renderer = new(new MockGLContext(new GLContextState()));
 
         int customMeshId = 1000;
         Vector3[] vertices = [new(0, 0, 0), new(1, 0, 0), new(0, 1, 0)];
@@ -42,7 +44,7 @@ public class MeshRegistrationTests
     [Fact]
     public void DrawCustomMesh_InvalidMeshId_ThrowsException()
     {
-        using DebugDrawRenderer<MockGLContext> renderer = new(new MockGLContext());
+        using DebugDrawRenderer<MockGLContext> renderer = new(new MockGLContext(new GLContextState()));
         int invalidMeshId = 99999;
 
         Assert.Throws<DebugDrawException>(() =>
