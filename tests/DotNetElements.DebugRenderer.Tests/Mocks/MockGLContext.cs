@@ -43,9 +43,6 @@ internal readonly struct MockGLContext : IDebugDrawContext
     {
         byte[] storage = new byte[size];
 
-        if (data is null)
-            return;
-
         fixed (byte* dst = storage)
         {
             Buffer.MemoryCopy(data, dst, size, size);
@@ -84,6 +81,9 @@ internal readonly struct MockGLContext : IDebugDrawContext
         }
     }
 
+    // Simulate mapping by allocating unmanaged memory
+    // Note: This is different than real OpenGL behavior
+    //       In OpenGL, mapping returns a pointer to buffer memory
     public unsafe nint MapNamedBufferRange(uint buffer, nint offset, nuint length, uint access)
     {
         if (!state.Buffers.ContainsKey(buffer))
