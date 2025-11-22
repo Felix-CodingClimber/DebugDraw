@@ -1,4 +1,4 @@
-﻿namespace DotNetElements.DebugRenderer.Tests.TestHelpers;
+﻿namespace DotNetElements.DebugRenderer.Tests.TestInfrastructure;
 
 internal static class MemoryHelper
 {
@@ -10,5 +10,11 @@ internal static class MemoryHelper
         buffer.CopyTo(new Span<byte>(&result, sizeof(T)));
 
         return result;
+    }
+
+    public static unsafe T PtrToStruct<T>(nint ptr)
+        where T : unmanaged
+    {
+        return *(T*)ptr;
     }
 }

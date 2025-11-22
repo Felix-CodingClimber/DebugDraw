@@ -3,7 +3,7 @@ using DotNetElements.DebugRenderer.Core;
 using DotNetElements.DebugRenderer.Core.Graphics;
 using DotNetElements.DebugRenderer.Core.Primitives;
 using DotNetElements.DebugRenderer.Tests.Mocks;
-using DotNetElements.DebugRenderer.Tests.TestHelpers;
+using DotNetElements.DebugRenderer.Tests.TestInfrastructure;
 
 namespace DotNetElements.DebugRenderer.Tests;
 
@@ -163,6 +163,41 @@ public class DebugDrawRendererTests
             Assert.Equal((uint)lineMeshInfo.IndexBase, lineCommand.First);
             Assert.Equal(lineMeshInfo.VertexBase, lineCommand.BaseVertex);
             Assert.Equal(1u, lineCommand.BaseInstance);
+        });
+    }
+
+    [Fact]
+    public void EndRender_UploadsValidInstanceData()
+    {
+        GLContextState contextState = new();
+        MockGLContext glContext = new(contextState);
+        using DebugDrawRenderer<MockGLContext> renderer = new(glContext);
+
+        renderer.BeginRender(Matrix4x4.Identity);
+
+        Matrix4x4 model =
+            Matrix4x4.CreateScale(1f, 2f, 3f) *
+            Matrix4x4.CreateFromQuaternion(Quaternion.Identity) *
+            Matrix4x4.CreateTranslation(new Vector3(4f, 5f, 6f));
+
+        uint color = DebugColor.Magenta;
+
+        renderer.AddInstance((int)PrimitiveTypeId.Box, model, color);
+
+        renderer.EndRender();
+
+        // Collect relevant information
+        PersistentMappedSSBO<MockGLContext, InstanceData> instanceDataSSBO = DebugDrawRendererAccessor<MockGLContext>.GetInstanceDataSSBO(renderer);
+
+        Span<InstanceData> instanceDataBuffer = instanceDataSSBO.GetMappedSpan();
+
+        InstanceData uploadedInstance = instanceDataBuffer[0];
+
+        Assert.Multiple(() =>
+        {
+            // Instance data
+            Assert.Equal(model, uploadedInstance.Model);
+            Assert.Equal(color, uploadedInstance.Color);
         });
     }
 }
