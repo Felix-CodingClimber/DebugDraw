@@ -14,5 +14,24 @@
 	<ItemGroup>
 		<ProjectReference Include="..\DotNetElements.DebugRenderer\DotNetElements.DebugRenderer.Core.csproj" />
 	</ItemGroup>
+	
+	<PropertyGroup>
+		<PackageId>DotNetElements.DebugDraw.OpenTK</PackageId>
+		<Title>DotNetElements - DebugDraw OpenTK backend</Title>
+		<Description>OpenTK backend for DotNetElements.DebugDraw</Description>
+		<Authors>Felix-CodingClimber</Authors>
+		<Copyright>Felix-CodingClimber</Copyright>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/Felix-CodingClimber/DebugDraw</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/Felix-CodingClimber/DebugDraw</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>logo-small-nuget.png</PackageIcon>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\brand\logo-small-nuget.png" Pack="true" PackagePath="\" />
+	</ItemGroup>
 
 </Project>

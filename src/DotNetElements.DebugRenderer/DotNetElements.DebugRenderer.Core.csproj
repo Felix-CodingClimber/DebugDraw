@@ -10,5 +10,24 @@
 	<ItemGroup>
 		<InternalsVisibleTo Include="DotNetElements.DebugRenderer.Tests" />
 	</ItemGroup>
+	
+	<PropertyGroup>
+		<PackageId>DotNetElements.DebugDraw</PackageId>
+		<Title>DotNetElements - DebugDraw</Title>
+		<Description>High-performance debug rendering library for .NET and OpenGL</Description>
+		<Authors>Felix-CodingClimber</Authors>
+		<Copyright>Felix-CodingClimber</Copyright>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/Felix-CodingClimber/DebugDraw</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/Felix-CodingClimber/DebugDraw</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageIcon>logo-small-nuget.png</PackageIcon>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\brand\logo-small-nuget.png" Pack="true" PackagePath="\" />
+	</ItemGroup>
 
 </Project>
