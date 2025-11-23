@@ -2,7 +2,7 @@
 
 A high-performance debug rendering library for .NET, providing an immediate-mode API for drawing debug primitives in OpenGL based 3D applications.
 
-![Render Example](/docs/RenderExample.png)
+![Render Example](/docs/RenderExampleSmall.png)
 
 ## Features
 
