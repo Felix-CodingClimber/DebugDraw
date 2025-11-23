@@ -38,9 +38,10 @@ dotnet package add DotNetElements.DebugRenderer.Silk.Net
 ### OpenTK Example
 
 ```csharp
-using DotNetElements.DebugRenderer.Core;
-using DotNetElements.DebugRenderer.OpenTk;
 using System.Numerics;
+using DotNetElements.DebugRenderer.Core;
+using DotNetElements.DebugRenderer.Core.Primitives;
+using DotNetElements.DebugRenderer.OpenTk;
 
 // Initialize the renderer (make sure you have a valid OpenGL context initialized first)
 DebugDrawRenderer<OpenTkContext> debugDrawRenderer = new(new OpenTkContext());
@@ -51,11 +52,13 @@ void OnRender()
     debugDrawRenderer.BeginRender(viewProjectionMatrix);
 
     // Draw primitives
-    DebugDraw.Box(new Vector3(0, 0, 0), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green);
-    
+    DebugDraw.Origin(Vector3.Zero, 0.5f);
+
+    DebugDraw.Box(new Vector3(2, 0, 2), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green);
+
     DebugDraw.Line(Vector3.Zero, Vector3.UnitX, DebugColor.Red);
-    
-    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan, wireframe: false);
+
+    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan);
 
     debugDrawRenderer.EndRender();
 }
@@ -67,9 +70,10 @@ debugDrawRenderer.Dispose();
 ### Silk.NET Example
 
 ```csharp
-using DotNetElements.DebugRenderer.Core;
-using DotNetElements.DebugRenderer.Silk.Net;
 using System.Numerics;
+using DotNetElements.DebugRenderer.Core;
+using DotNetElements.DebugRenderer.Core.Primitives;
+using DotNetElements.DebugRenderer.Silk.Net;
 
 // Initialize the renderer (glApi is your Silk.NET GL instance >>> needs to be initialized first)
 DebugDrawRenderer<SilkNetContext> debugDrawRenderer = new(new SilkNetContext(glApi));
@@ -80,11 +84,13 @@ void OnRender()
     debugDrawRenderer.BeginRender(viewProjectionMatrix);
 
     // Draw primitives
-    DebugDraw.Box(new Vector3(0, 0, 0), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green);
-    
+    DebugDraw.Origin(Vector3.Zero, 0.5f);
+
+    DebugDraw.Box(new Vector3(2, 0, 2), Quaternion.Identity, 1f, 1f, 1f, DebugColor.Green);
+
     DebugDraw.Line(Vector3.Zero, Vector3.UnitX, DebugColor.Red);
-    
-    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan, wireframe: false);
+
+    DebugDraw.Sphere(new Vector3(-1, 1, 3), 0.5f, DebugColor.Cyan);
 
     debugDrawRenderer.EndRender();
 }
@@ -153,6 +159,10 @@ Complete examples are available in the `examples` folder:
 - NVIDEA GeForce RTX 3060 OpenGL 4.6.0 - Build 560.94
 - AMD Radeon (TM) Graphics OpenGL 4.6.0 - Build 23.19.21.11.250530
 
+## Contributing
+
+Contributions are welcome! Please open issues to report bugs or suggest features. Pull requests are welcome, make sure to let me know if you plan to work on something specific.
+
 ## License
 
-MIT
+This library is released under the MIT License. See the [LICENSE](https://github.com/Felix-CodingClimber/DebugDraw/blob/main/README.md) file for more details.
