@@ -2,7 +2,7 @@
 
 A high-performance debug rendering library for .NET, providing an immediate-mode API for drawing debug primitives in OpenGL based 3D applications.
 
-![Render Example](/docs/RenderExampleSmall.png)
+![Render Example](https://raw.githubusercontent.com/Felix-CodingClimber/DebugDraw/refs/heads/main/docs/RenderExampleSmall.png)
 
 ## Features
 
@@ -165,4 +165,4 @@ Contributions are welcome! Please open issues to report bugs or suggest features
 
 ## License
 
-This library is released under the MIT License. See the [LICENSE](https://github.com/Felix-CodingClimber/DebugDraw/blob/main/README.md) file for more details.
+This library is released under the MIT License. See the [LICENSE](https://github.com/Felix-CodingClimber/DebugDraw/blob/main/LICENSE) file for more details.
