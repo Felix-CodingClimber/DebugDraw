@@ -151,7 +151,7 @@ Complete examples are available in the `examples` folder:
 ### Tested on the following GPU drivers
 - Intel(R) Iris(R) Xe Graphics OpenGL 4.6.0 - Build 32.0.101.6556
 - NVIDEA GeForce RTX 3060 OpenGL 4.6.0 - Build 560.94
-- AMD integrated ... // todo
+- AMD Radeon (TM) Graphics OpenGL 4.6.0 - Build 23.19.21.11.250530
 
 ## License
 
