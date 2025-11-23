@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="Examples/DotNetElements.DebugRenderer.Examples.OpenTk/DotNetElements.DebugRenderer.Examples.OpenTk.csproj" />
-  <Project Path="Examples/DotNetElements.DebugRenderer.Examples.SilkNet/DotNetElements.DebugRenderer.Examples.Silk.Net.csproj" />
+  <Project Path="examples/DotNetElements.DebugRenderer.Examples.OpenTk/DotNetElements.DebugRenderer.Examples.OpenTk.csproj" />
+  <Project Path="examples/DotNetElements.DebugRenderer.Examples.SilkNet/DotNetElements.DebugRenderer.Examples.Silk.Net.csproj" />
   <Project Path="src/DotNetElements.DebugRenderer.OpenTk/DotNetElements.DebugRenderer.OpenTk.csproj" />
   <Project Path="src/DotNetElements.DebugRenderer.Silk.Net/DotNetElements.DebugRenderer.Silk.Net.csproj" />
   <Project Path="src/DotNetElements.DebugRenderer/DotNetElements.DebugRenderer.Core.csproj" />
